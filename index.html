@@ -1,3 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA AI | Personal Assistant</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#080b14;color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;display:flex;justify-content:center;
+}
+.app{
+  width:100%;max-width:650px;height:100vh;
+  display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at top,#17213b,#080b14 65%);
+}
+header{
+  padding:18px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid #263047;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:44px;height:44px;border-radius:15px;
+  display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,#00d5ff,#6655ff);
+  box-shadow:0 0 25px #087bff66;
+}
+.brand h2{letter-spacing:3px;font-size:21px}
+.brand small{color:#8998b8;font-size:11px}
+.status{color:#42e9a1;font-size:12px}
+.hero{text-align:center;padding:27px 15px 15px}
+.orb{
+  width:110px;height:110px;margin:auto auto 15px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#a8f5ff,#347bff 45%,#111d52 75%);
+  box-shadow:0 0 35px #147dff88,0 0 80px #553dff33;
+  animation:pulse 3s infinite;
+}
+@keyframes pulse{
+  50%{transform:scale(1.06);box-shadow:0 0 55px #147dffbb}
+}
+.hero h1{font-size:26px;letter-spacing:2px}
+.hero p{color:#8c9ab8;font-size:13px;margin-top:8px}
+.chats{
+  flex:1;overflow-y:auto;padding:15px;
+  display:flex;flex-direction:column;gap:13px;
+}
+.msg{
+  max-width:85%;padding:13px 15px;
+  border-radius:17px;line-height:1.5;font-size:14px;
+  overflow-wrap:anywhere;
+}
+.bot{align-self:flex-start;background:#18243a;border:1px solid #263b60}
+.user{align-self:flex-end;background:linear-gradient(135deg,#1269bb,#5146bd)}
+.label{font-size:10px;color:#9db4dc;margin-bottom:5px}
+.quick{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
+.quick button{
+  white-space:nowrap;background:#131d30;color:#b9d9ff;
+  border:1px solid #293b5c;border-radius:20px;
+  padding:9px 13px;font-size:12px;
+}
+.input-area{padding:12px 14px 18px;border-top:1px solid #263047}
+.inputbox{
+  display:flex;gap:8px;background:#131d30;
+  border:1px solid #30466b;border-radius:17px;padding:8px;
+}
+input{
+  flex:1;min-width:0;background:transparent;border:0;
+  outline:none;color:white;font-size:15px;padding:8px;
+}
+.action{
+  border:0;border-radius:12px;width:43px;height:43px;
+  background:#263957;color:white;font-size:18px;
+}
+.send{background:linear-gradient(135deg,#087eff,#7357ff)}
+.footer{text-align:center;color:#65738e;font-size:10px;margin-top:10px}
+button{cursor:pointer}
+.chat-image{display:block;width:100%;max-width:100%;margin-top:8px;border-radius:12px}
+@media(max-width:400px){
+  .hero{padding-top:18px}
+  .orb{width:85px;height:85px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div>
+      <h2>NOVA</h2>
+      <small>PERSONAL AI ASSISTANT</small>
+    </div>
+  </div>
+  <div class="status">● ONLINE</div>
+</header>
+
+<section class="hero">
+  <div class="orb"></div>
+  <h1>HELLO, I'M NOVA</h1>
+  <p>Your intelligent personal assistant.</p>
+</section>
+
+<main class="chats" id="chats">
+  <div class="msg bot">
+    <div class="label">NOVA AI</div>
+    Hello! Main NOVA hoon. Aaj main aapki kya help kar sakta hoon?
+  </div>
+</main>
+
+<div class="quick">
+  <button onclick="quick('Hello NOVA')">Hello</button>
+  <button onclick="quick('What can you do?')">Capabilities</button>
+  <button onclick="quick('What is the time?')">Time</button>
+</div>
+
+<section class="input-area">
+  <div class="inputbox">
+    <button class="action" onclick="startVoice()" title="Voice">🎙</button>
+    <input id="message" placeholder="Ask NOVA anything..." autocomplete="off">
+    <button class="action send" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="footer">NOVA AI • Your assistant, your control</div>
+</section>
+
+</div>
+
 <script>
 const API_URL="https://nova-ai-agent-pw51.onrender.com";
 const chats=document.getElementById("chats");
@@ -34,7 +166,6 @@ async function sendMessage(){
   const reply=addMessage("NOVA is thinking...","bot");
   const wantsImage=isImageRequest(command);
 
-  // Text response
   (async()=>{
     try{
       const response=await fetch(API_URL+"/command",{
@@ -53,7 +184,6 @@ async function sendMessage(){
     chats.scrollTop=chats.scrollHeight;
   })();
 
-  // Image response, only when user asks for an image
   if(wantsImage){
     const imageReply=addMessage("NOVA is creating your image...","bot");
 
@@ -69,30 +199,22 @@ async function sendMessage(){
       const data=await response.json();
 
       if(!data.success || !data.image_base64){
-        throw new Error(data.message || "Image not received");
+        throw new Error("Image not received");
       }
 
       let base64=data.image_base64;
       let mime=data.mime_type || "image/png";
 
-      // Detect JPEG images automatically
-      if(base64.startsWith("/9j/")){
-        mime="image/jpeg";
-      }
+      if(base64.startsWith("/9j/"))mime="image/jpeg";
 
       imageReply.textContent="";
 
       const img=document.createElement("img");
       img.alt="NOVA generated image";
-      img.style.display="block";
-      img.style.width="100%";
-      img.style.maxWidth="100%";
-      img.style.marginTop="8px";
-      img.style.borderRadius="12px";
-
+      img.className="chat-image";
       img.src=base64.startsWith("data:")
-        ? base64
-        : "data:"+mime+";base64,"+base64;
+        ?base64
+        :"data:"+mime+";base64,"+base64;
 
       imageReply.appendChild(img);
     }catch(error){
@@ -132,3 +254,6 @@ function startVoice(){
   recognition.start();
 }
 </script>
+
+</body>
+</html>
