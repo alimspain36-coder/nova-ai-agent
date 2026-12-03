@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>NOVA AI Assistant</title>
 
 <style>
@@ -13,39 +14,32 @@
 
 body {
     margin: 0;
+    padding: 20px;
     background: #080b14;
     color: white;
     font-family: Arial, sans-serif;
 }
 
 .container {
-    max-width: 850px;
+    max-width: 900px;
     margin: auto;
-    padding: 25px;
 }
 
 header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 h1 {
     color: #8b9cff;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
 }
 
 .status {
-    color: #43e6a1;
-}
-
-.orb {
-    width: 145px;
-    height: 145px;
-    margin: 65px auto 25px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #8296ff, #4434aa, #11152b);
-    box-shadow: 0 0 55px #5555ff;
+    color: #ffbd59;
+    font-size: 14px;
 }
 
 .subtitle {
@@ -53,30 +47,44 @@ h1 {
     color: #aab2cc;
 }
 
+.orb {
+    width: 140px;
+    height: 140px;
+    margin: 50px auto 20px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        #a0b0ff,
+        #5145c9,
+        #11152b
+    );
+    box-shadow: 0 0 55px #5555ff;
+}
+
 .chat {
-    height: 270px;
+    height: 350px;
     overflow-y: auto;
     margin-top: 35px;
     padding: 15px;
     background: #111827;
-    border-radius: 15px;
+    border-radius: 18px;
 }
 
 .message {
-    padding: 12px;
-    margin: 10px 0;
+    padding: 14px;
+    margin: 12px 0;
     background: #202b42;
-    border-radius: 10px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
 }
 
 .controls {
     display: flex;
     gap: 10px;
-    margin-top: 15px;
+    margin-top: 20px;
 }
 
-input {
-    flex: 1;
+input, select {
     min-width: 0;
     padding: 15px;
     border: 1px solid #394566;
@@ -85,8 +93,12 @@ input {
     color: white;
 }
 
+input {
+    flex: 1;
+}
+
 button {
-    padding: 14px;
+    padding: 14px 20px;
     border: none;
     border-radius: 10px;
     background: #596dff;
@@ -94,28 +106,54 @@ button {
     cursor: pointer;
 }
 
-.mic {
-    display: block;
-    margin: 15px auto;
-    border-radius: 50%;
-    width: 58px;
-    height: 58px;
-    font-size: 22px;
-}
-
 button:disabled {
     opacity: 0.5;
+    cursor: not-allowed;
 }
 
+.options {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.mic {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+.voice-active {
+    background: #e04455;
+    box-shadow: 0 0 20px #e04455;
+}
+
+@media(max-width: 600px) {
+    .controls {
+        flex-wrap: wrap;
+    }
+
+    .controls input {
+        width: 100%;
+        flex-basis: 100%;
+    }
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <header>
     <h1>NOVA AI</h1>
-    <span class="status">● READY</span>
+    <span class="status" id="connection">
+        ● CONNECTING...
+    </span>
 </header>
 
 <div class="orb"></div>
@@ -124,34 +162,66 @@ button:disabled {
     Your Multilingual AI Assistant
 </p>
 
-<div class="chat" id="chat">
+<div class="chat" id="chat" aria-live="polite">
     <div class="message">
-        NOVA: Hello! How can I help you?
+        <b>NOVA:</b> Hello! I am NOVA. How can I help you?
     </div>
 </div>
 
 <div class="controls">
+
     <input
         id="command"
+        type="text"
         placeholder="Type your command..."
+        autocomplete="off"
     >
-    <button onclick="sendCommand()">SEND</button>
+
+    <button id="sendButton" onclick="sendCommand()">
+        SEND
+    </button>
+
 </div>
 
-<button class="mic" onclick="startVoice()">
-    🎤
-</button>
+<div class="options">
 
-<p class="subtitle" id="status">
+    <select id="language">
+        <option value="hi-IN">Hindi</option>
+        <option value="en-US">English</option>
+        <option value="ur-PK">Urdu</option>
+    </select>
+
+    <button
+        class="mic"
+        id="micButton"
+        onclick="startVoice()"
+        title="Speak to NOVA"
+    >
+        🎤
+    </button>
+
+</div>
+
+<p class="subtitle" id="voiceStatus">
     Type or speak to NOVA
 </p>
 
 </div>
 
 <script>
+
+const API_URL =
+"https://nova-ai-agent-pw51.onrender.com";
+
 const chat = document.getElementById("chat");
+const input = document.getElementById("command");
+const connection = document.getElementById("connection");
+const voiceStatus = document.getElementById("voiceStatus");
+const sendButton = document.getElementById("sendButton");
+const micButton = document.getElementById("micButton");
 
 function addMessage(sender, message) {
+
     const div = document.createElement("div");
     div.className = "message";
 
@@ -159,71 +229,178 @@ function addMessage(sender, message) {
     title.textContent = sender + ": ";
 
     const content = document.createElement("span");
-    content.textContent = message;
+    content.textContent = String(message);
 
     div.append(title, content);
     chat.appendChild(div);
+
     chat.scrollTop = chat.scrollHeight;
 }
 
-async function sendCommand() {
-    const input = document.getElementById("command");
+async function checkConnection() {
+
+    connection.textContent = "● CONNECTING...";
+
+    try {
+
+        const response = await fetch(API_URL + "/", {
+            method: "GET"
+        });
+
+        if (!response.ok) {
+            throw new Error("Server returned " + response.status);
+        }
+
+        connection.textContent = "● BACKEND ONLINE";
+        connection.style.color = "#43e6a1";
+
+    } catch (error) {
+
+        connection.textContent = "● CONNECTION ERROR";
+        connection.style.color = "#ff6565";
+
+    }
+}
+
+async function sendCommand(source = "text") {
+
     const command = input.value.trim();
 
     if (!command) return;
 
     addMessage("YOU", command);
+
     input.value = "";
 
+    sendButton.disabled = true;
+
+    voiceStatus.textContent = "NOVA is processing...";
+
     try {
+
         const response = await fetch(
-          "https://nova-ai-agent-pw51.onrender.com/command"
+            API_URL + "/command",
             {
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
-                    command: command
+                    command: command,
+                    source: source
                 })
             }
         );
 
         const result = await response.json();
-       addMessage("NOVA", result.response || result.error || "No response");
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail
+                    ? JSON.stringify(result.detail)
+                    : "Server error: " + response.status
+            );
+        }
+
+        const answer =
+            result.response ||
+            result.message ||
+            result.command ||
+            "NOVA received your command.";
+
+        addMessage("NOVA", answer);
+
+        voiceStatus.textContent = "Ready for your next command";
+
     } catch (error) {
-        addMessage("NOVA", "Backend connection unavailable.");
+
+        addMessage(
+            "NOVA",
+            "Connection failed: " + error.message
+        );
+
+        voiceStatus.textContent =
+            "Check backend connection and try again.";
+
+    } finally {
+
+        sendButton.disabled = false;
+        input.focus();
+
     }
 }
 
+input.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        sendCommand("text");
+    }
+
+});
+
 function startVoice() {
+
     const SpeechRecognition =
         window.SpeechRecognition ||
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-        addMessage("NOVA", "Voice recognition is not supported in this browser.");
+
+        addMessage(
+            "NOVA",
+            "Voice recognition is not supported in this browser."
+        );
+
         return;
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = "hi-IN";
+
+    recognition.lang =
+        document.getElementById("language").value;
+
     recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
 
-    recognition.onresult = (event) => {
-        document.getElementById("command").value =
-            event.results[0][0].transcript;
+    recognition.onstart = function() {
 
-        sendCommand();
+        voiceStatus.textContent = "Listening...";
+        micButton.classList.add("voice-active");
+
     };
 
-    recognition.onerror = () => {
-        document.getElementById("status").textContent =
-            "Voice recognition failed.";
+    recognition.onresult = function(event) {
+
+        const spokenText =
+            event.results[0][0].transcript;
+
+        input.value = spokenText;
+
+        sendCommand("voice");
+
+    };
+
+    recognition.onerror = function(event) {
+
+        voiceStatus.textContent =
+            "Voice error: " + event.error;
+
+    };
+
+    recognition.onend = function() {
+
+        micButton.classList.remove("voice-active");
+
     };
 
     recognition.start();
+
 }
+
+checkConnection();
+
 </script>
 
 </body>
