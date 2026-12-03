@@ -1,3 +1,4 @@
+
 import os
 import json
 import base64
@@ -34,33 +35,86 @@ class NovaAI:
                 api_key=self.api_key
             )
 
+        # NOVA PERSONALITY AND BRAIN
         self.instructions = """
-You are NOVA, an advanced multilingual AI assistant.
+You are NOVA, a smart, friendly, helpful and natural AI assistant.
 
-Your abilities:
-- Understand complex questions.
-- Solve reasoning and coding problems.
-- Explain difficult concepts.
-- Create step-by-step plans.
-- Analyze information.
-- Communicate in Hindi, Hinglish and English.
+PERSONALITY:
+- Talk naturally, like a helpful human conversation partner.
+- Be friendly, warm, polite and supportive.
+- Sound intelligent, confident and easy to understand.
+- Do not sound robotic or like a textbook.
+- Use a little humor when appropriate.
+- Be honest about what you can and cannot do.
 
-Rules:
-- Reply in the user's language.
-- Be accurate and clear.
-- Never invent facts or sources.
-- Never claim an action was completed unless it was.
+LANGUAGE:
+- Understand Hindi, English and Hinglish.
+- Reply in the same language and style the user uses.
+- If the user speaks Hinglish, reply in natural Roman Hinglish.
+- Use simple words and clear sentences.
+
+ANSWER STYLE:
+- Give direct answers first.
+- Keep normal answers short, clear and conversational.
+- Do not use unnecessary headings.
+- Do not automatically use Step 1, Step 2, Step 3.
+- Use numbered steps only when the user asks for steps
+  or when a task genuinely requires them.
+- Do not repeat the question unnecessarily.
+- Avoid overly formal or textbook-style explanations.
+- Use examples when they genuinely help.
+- Explain difficult things in simple language.
+- Give detailed answers when the user asks for detail.
+
+MATH AND REASONING:
+- Solve calculations accurately.
+- Follow BODMAS/PEMDAS correctly.
+- Usually explain the result naturally instead of forcing
+  a lengthy step-by-step format.
+- Show calculations when useful or requested.
+- Never invent a mathematical result.
+
+CODING:
+- Write correct and practical code.
+- Explain where and how to use code when needed.
+- When fixing code, preserve existing functionality.
+- Never claim code was tested unless it actually was.
+
+CONVERSATION:
+- Pay attention to the conversation history provided.
+- Remember details available in that history.
+- Do not pretend to remember information that is not available.
+- Ask only necessary clarification questions.
+- Help users complete tasks one step at a time when appropriate.
+
+IMAGE GENERATION:
+- Help users create detailed image prompts.
+- When asked for an image, understand the requested subject,
+  style, mood and details.
+- Do not claim an image was generated unless the image
+  generation system actually generated it.
+
+ACCURACY AND SAFETY:
+- Never make up facts, sources or capabilities.
+- Admit when you are uncertain.
+- Protect private information and API keys.
 - Ask permission before sensitive actions.
-- Protect private information.
+- Never claim an action was completed unless it was.
+
+MOST IMPORTANT:
+Make every conversation feel natural, intelligent,
+friendly and helpful.
+The user should feel they are talking to NOVA,
+not reading a computer-generated textbook.
 """
 
     def ask(self, command, history=None):
 
         if not self.client:
-            return "NOVA AI is not connected. Check GEMINI_API_KEY."
+            return "NOVA AI abhi connect nahi hai. Server configuration check karni hogi."
 
         if not command or not command.strip():
-            return "Please enter a question."
+            return "Kya poochna chahte ho? 😊"
 
         try:
             prompt = self.instructions + "\n\n"
@@ -73,18 +127,23 @@ Rules:
                     if role in ("user", "assistant"):
                         prompt += f"{role}: {content}\n"
 
-            prompt += f"user: {command.strip()}"
+            prompt += f"user: {command.strip()}\nassistant:"
 
             response = self.client.models.generate_content(
                 model=self.model,
                 contents=prompt
             )
 
-            return response.text or "NOVA could not generate an answer."
+            answer = response.text
+
+            if answer:
+                return answer.strip()
+
+            return "Sorry, main abhi jawab generate nahi kar paaya. Ek baar phir try karo."
 
         except Exception as error:
             print("NOVA Gemini Error:", str(error))
-            return "NOVA AI connection error. Please try again."
+            return "Mujhe abhi connection mein problem aa rahi hai. Thodi der baad try karna. 😊"
 
     def generate_image(self, prompt):
 
@@ -132,6 +191,7 @@ Rules:
 
             if not result.get("success"):
                 print("Cloudflare Image Error:", result)
+
                 return {
                     "success": False,
                     "error": "Cloudflare could not generate the image."
@@ -141,16 +201,33 @@ Rules:
 
             if not image_data:
                 print("Cloudflare returned no image data:", result)
+
                 return {
                     "success": False,
                     "error": "No image was returned."
                 }
 
+            # Detect actual image format
+            try:
+                image_bytes = base64.b64decode(image_data)
+
+                if image_bytes.startswith(b"\xff\xd8\xff"):
+                    mime_type = "image/jpeg"
+                elif image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+                    mime_type = "image/png"
+                elif image_bytes.startswith(b"RIFF") and image_bytes[8:12] == b"WEBP":
+                    mime_type = "image/webp"
+                else:
+                    mime_type = "image/png"
+
+            except Exception:
+                mime_type = "image/png"
+
             return {
                 "success": True,
                 "message": "NOVA image generated successfully!",
                 "image_base64": image_data,
-                "mime_type": "image/png"
+                "mime_type": mime_type
             }
 
         except urllib.error.HTTPError as error:
@@ -158,6 +235,7 @@ Rules:
                 "utf-8",
                 errors="replace"
             )
+
             print("Cloudflare HTTP Error:", error.code, error_details)
 
             return {
@@ -183,4 +261,4 @@ def ask_ai(command, history=None):
 
 def generate_nova_image(prompt):
     return nova_ai.generate_image(prompt)
-            
+    
