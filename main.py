@@ -1,14 +1,15 @@
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from ai_engine import ask_ai
+from ai_engine import ask_ai, generate_nova_image
 from task_manager import NovaTaskManager
 
 app = FastAPI(
     title="NOVA AI",
     description="NOVA Cloud AI Assistant",
-    version="2.0.0"
+    version="2.1.0"
 )
 
 app.add_middleware(
@@ -35,12 +36,17 @@ class TaskRequest(BaseModel):
     task: str
 
 
+class ImageRequest(BaseModel):
+    prompt: str
+
+
 @app.get("/")
 def home():
     return {
         "assistant": "NOVA AI",
         "status": "online",
-        "brain": "Gemini AI"
+        "brain": "Gemini AI",
+        "image_generation": True
     }
 
 
@@ -70,10 +76,50 @@ def receive_command(data: CommandRequest):
             "response": response
         }
 
-    except Exception:
+    except Exception as error:
+        print("NOVA Command Error:", str(error))
         raise HTTPException(
             status_code=500,
             detail="NOVA could not process the command"
+        )
+
+
+@app.post("/generate-image")
+def create_image(data: ImageRequest):
+    prompt = data.prompt.strip()
+
+    if not prompt:
+        raise HTTPException(
+            status_code=400,
+            detail="Image prompt cannot be empty"
+        )
+
+    try:
+        result = generate_nova_image(prompt)
+
+        if not result.get("success"):
+            raise HTTPException(
+                status_code=500,
+                detail=result.get("error", "Image generation failed")
+            )
+
+        return {
+            "success": True,
+            "assistant": "NOVA",
+            "prompt": prompt,
+            "message": result.get("message"),
+            "image_base64": result.get("image_base64"),
+            "mime_type": result.get("mime_type")
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        print("NOVA Image API Error:", str(error))
+        raise HTTPException(
+            status_code=500,
+            detail="NOVA image generation failed"
         )
 
 
