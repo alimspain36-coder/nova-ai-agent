@@ -4,217 +4,478 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOVA AI | Personal Assistant</title>
+<meta name="theme-color" content="#030813">
+<title>NOVA AI | Advanced Personal Assistant</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-
-body{
-  background:#080b14;
-  color:#fff;
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-  display:flex;
-  justify-content:center;
+:root {
+  --cyan: #00eaff;
+  --blue: #168bff;
+  --navy: #030813;
+  --panel: rgba(8, 24, 44, .78);
 }
 
-.app{
-  width:100%;
-  max-width:650px;
-  height:100vh;
-  display:flex;
-  flex-direction:column;
-  background:radial-gradient(ellipse at top,#17213b,#080b14 65%);
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-header{
-  padding:18px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid #263047;
+body {
+  background: var(--navy);
+  color: #e8f7ff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse at 50% 32%, #102b4b 0%, transparent 48%),
+    linear-gradient(145deg, #02050c, #071326 60%, #02050c);
 }
 
-.brand{display:flex;align-items:center;gap:12px}
+button { cursor: pointer; }
 
-.logo{
-  width:44px;
-  height:44px;
-  border-radius:15px;
-  display:grid;
-  place-items:center;
-  font-size:22px;
-  background:linear-gradient(135deg,#00d5ff,#6655ff);
-  box-shadow:0 0 25px #087bff66;
+.app {
+  width: 100%;
+  height: 100dvh;
+  max-width: 950px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
 }
 
-.brand h2{letter-spacing:3px;font-size:21px}
-.brand small{color:#8998b8;font-size:11px}
-.status{color:#42e9a1;font-size:12px}
-
-.hero{text-align:center;padding:27px 15px 15px}
-
-.orb{
-  width:110px;
-  height:110px;
-  margin:auto auto 15px;
-  border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#a8f5ff,#347bff 45%,#111d52 75%);
-  box-shadow:0 0 35px #147dff88,0 0 80px #553dff33;
-  animation:pulse 3s infinite;
+header {
+  height: 66px;
+  flex-shrink: 0;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1b4765;
+  background: rgba(3, 10, 22, .8);
+  z-index: 5;
 }
 
-@keyframes pulse{
-  50%{transform:scale(1.06);box-shadow:0 0 55px #147dffbb}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.hero h1{font-size:26px;letter-spacing:2px}
-.hero p{color:#8c9ab8;font-size:13px;margin-top:8px}
-
-.chats{
-  flex:1;
-  overflow-y:auto;
-  padding:15px;
-  display:flex;
-  flex-direction:column;
-  gap:13px;
+.brand-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #00cfff;
+  border-radius: 11px;
+  color: var(--cyan);
+  font-weight: 900;
+  font-size: 25px;
+  box-shadow: 0 0 20px #008cff55;
+  text-shadow: 0 0 12px var(--cyan);
 }
 
-.msg{
-  max-width:90%;
-  padding:13px 15px;
-  border-radius:17px;
-  line-height:1.65;
-  font-size:14px;
-  overflow-wrap:anywhere;
+.brand h2 {
+  font-size: 19px;
+  letter-spacing: 5px;
 }
 
-.bot{
-  align-self:flex-start;
-  background:#18243a;
-  border:1px solid #263b60;
+.brand small {
+  font-size: 9px;
+  color: #7199bb;
+  letter-spacing: 2px;
 }
 
-.user{
-  align-self:flex-end;
-  background:linear-gradient(135deg,#1269bb,#5146bd);
-  white-space:pre-wrap;
+.status {
+  color: #46f4b1;
+  font-size: 10px;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
-.label{
-  font-size:10px;
-  color:#9db4dc;
-  margin-bottom:7px;
-  letter-spacing:1px;
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #40f5a7;
+  box-shadow: 0 0 12px #40f5a7;
 }
 
-.bot-content p{margin:7px 0}
-.bot-content h1,.bot-content h2,.bot-content h3{
-  margin:13px 0 7px;
-  line-height:1.35;
-}
-.bot-content h1{font-size:21px}
-.bot-content h2{font-size:18px}
-.bot-content h3{font-size:16px}
-.bot-content ul,.bot-content ol{
-  padding-left:22px;
-  margin:8px 0;
-}
-.bot-content li{margin:5px 0}
-.bot-content strong{color:#fff}
-.bot-content em{color:#c9dcff}
-.bot-content code{
-  background:#0b1425;
-  color:#72dcff;
-  padding:3px 6px;
-  border-radius:5px;
-}
-.bot-content pre{
-  background:#0b1425;
-  padding:12px;
-  margin:10px 0;
-  border-radius:10px;
-  overflow-x:auto;
-  white-space:pre-wrap;
-}
-.bot-content pre code{
-  padding:0;
-  background:transparent;
-}
-.bot-content blockquote{
-  border-left:3px solid #398dff;
-  padding-left:12px;
-  margin:9px 0;
-  color:#c3d4ee;
+.hero {
+  flex-shrink: 0;
+  height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
 }
 
-.chat-image{
-  display:block;
-  width:100%;
-  max-width:100%;
-  margin-top:8px;
-  border-radius:12px;
+.core {
+  width: 230px;
+  height: 230px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
 }
 
-.quick{
-  display:flex;
-  gap:8px;
-  padding:10px 14px;
-  overflow-x:auto;
+.orb {
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 30% 23%, #eaffff 0%, #66edff 8%,
+    #168cdd 28%, #07366e 58%, #020a20 85%);
+  box-shadow:
+    0 0 20px #00d9ff,
+    0 0 48px #007bff99,
+    inset -10px -12px 25px #020b28,
+    inset 8px 8px 20px #b2faff99;
+  animation: corePulse 3s ease-in-out infinite;
 }
 
-.quick button{
-  white-space:nowrap;
-  background:#131d30;
-  color:#b9d9ff;
-  border:1px solid #293b5c;
-  border-radius:20px;
-  padding:9px 13px;
-  font-size:12px;
+.orb::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 1px solid #42e9ff99;
+  border-radius: 50%;
+  box-shadow: 0 0 20px #00bfff66;
 }
 
-.input-area{
-  padding:12px 14px 18px;
-  border-top:1px solid #263047;
+.n-logo {
+  font-size: 82px;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  font-style: italic;
+  line-height: 1;
+  color: #e9ffff;
+  background: linear-gradient(135deg,#fff,#9beeff 30%,#4986bc 60%,#fff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 7px #b5faff);
+  transform: perspective(200px) rotateY(-15deg);
 }
 
-.inputbox{
-  display:flex;
-  gap:8px;
-  background:#131d30;
-  border:1px solid #30466b;
-  border-radius:17px;
-  padding:8px;
+.ring {
+  position: absolute;
+  border: 1px solid #00d9ff80;
+  border-radius: 50%;
+  z-index: 1;
+  box-shadow: 0 0 12px #008cff44;
 }
 
-input{
-  flex:1;
-  min-width:0;
-  background:transparent;
-  border:0;
-  outline:none;
-  color:white;
-  font-size:15px;
-  padding:8px;
+.ring-one {
+  width: 160px;
+  height: 160px;
+  border-top: 3px solid #64f5ff;
+  border-bottom: 2px solid #168bff;
+  animation: rotate 8s linear infinite;
 }
 
-.action{
-  border:0;
-  border-radius:12px;
-  width:43px;
-  height:43px;
-  background:#263957;
-  color:white;
-  font-size:18px;
+.ring-two {
+  width: 194px;
+  height: 194px;
+  border-left: 3px solid #00d9ff;
+  border-right: 2px solid #168bff;
+  animation: rotateReverse 12s linear infinite;
 }
 
-.send{background:linear-gradient(135deg,#087eff,#7357ff)}
-.footer{text-align:center;color:#65738e;font-size:10px;margin-top:10px}
-button{cursor:pointer}
+.ring-three {
+  width: 224px;
+  height: 224px;
+  border-top: 2px solid #168bff;
+  border-bottom: 1px dashed #00eaff;
+  animation: rotate 18s linear infinite;
+}
 
-@media(max-width:400px){
-  .hero{padding-top:18px}
-  .orb{width:85px;height:85px}
+.ring-four {
+  width: 270px;
+  height: 110px;
+  border: 1px solid #00d9ff66;
+  transform: rotate(-30deg);
+  animation: rotate 14s linear infinite;
+}
+
+.ring-four::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed #00cfff66;
+  border-radius: 50%;
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rotateReverse {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes corePulse {
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 45px #00eaff,
+      0 0 90px #007bffbb,
+      inset -10px -12px 25px #020b28;
+  }
+}
+
+.hero.listening .orb,
+.hero.speaking .orb {
+  animation: activePulse .7s infinite alternate;
+}
+
+@keyframes activePulse {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.17); filter: brightness(1.6); }
+}
+
+.hero.listening .ring,
+.hero.speaking .ring {
+  border-color: #56f7ff;
+  box-shadow: 0 0 20px #00eaffaa;
+}
+
+.sound-wave {
+  position: absolute;
+  z-index: 4;
+  bottom: -24px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 30px;
+  opacity: 0;
+}
+
+.sound-wave span {
+  width: 3px;
+  height: 5px;
+  background: var(--cyan);
+  border-radius: 5px;
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+.hero.listening .sound-wave,
+.hero.speaking .sound-wave {
+  opacity: 1;
+}
+
+.hero.listening .sound-wave span,
+.hero.speaking .sound-wave span {
+  animation: wave .5s ease-in-out infinite alternate;
+}
+
+.sound-wave span:nth-child(2n) { animation-delay: .2s !important; }
+.sound-wave span:nth-child(3n) { animation-delay: .35s !important; }
+
+@keyframes wave {
+  from { height: 4px; }
+  to { height: 27px; }
+}
+
+.hero-title {
+  margin-top: 18px;
+  font-size: 20px;
+  letter-spacing: 5px;
+  text-align: center;
+  text-shadow: 0 0 15px #00bfff88;
+}
+
+.hero-subtitle {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #719bb9;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.chats {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #17618c transparent;
+}
+
+.msg {
+  max-width: 88%;
+  padding: 13px 15px;
+  border-radius: 13px;
+  line-height: 1.6;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.bot {
+  align-self: flex-start;
+  background: var(--panel);
+  border: 1px solid #174d70;
+  box-shadow: 0 0 15px #007bff12;
+}
+
+.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg,#075a9c,#273c94);
+  border: 1px solid #398cff;
+  white-space: pre-wrap;
+}
+
+.label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.bot-content p { margin: 6px 0; }
+.bot-content h1,.bot-content h2,.bot-content h3 {
+  margin: 12px 0 6px;
+}
+.bot-content ul,.bot-content ol {
+  padding-left: 22px;
+  margin: 8px 0;
+}
+.bot-content pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #020a17;
+  padding: 10px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.bot-content code {
+  color: #72eaff;
+  background: #07172a;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.bot-content strong { color: #fff; }
+
+.chat-image {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+.quick {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.quick button {
+  background: #0b1c32;
+  border: 1px solid #245579;
+  color: #9deaff;
+  border-radius: 20px;
+  padding: 8px 13px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.input-area {
+  flex-shrink: 0;
+  padding: 10px 14px 18px;
+  border-top: 1px solid #17425e;
+  background: rgba(3,10,22,.9);
+}
+
+.inputbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid #27658c;
+  border-radius: 16px;
+  background: #0a192c;
+  box-shadow: 0 0 20px #007bff15;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: white;
+  border: 0;
+  outline: none;
+  padding: 10px 5px;
+  font-size: 14px;
+}
+
+.action {
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border: 1px solid #285578;
+  border-radius: 12px;
+  color: #9cefff;
+  background: #112943;
+  font-size: 19px;
+}
+
+.action.active {
+  background: #075b89;
+  box-shadow: 0 0 18px #00dfff99;
+}
+
+.send {
+  background: linear-gradient(135deg,#008bff,#554aff);
+  color: white;
+  border: 0;
+}
+
+.footer {
+  margin-top: 9px;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #607f9c;
+}
+
+.credit {
+  position: fixed;
+  bottom: 5px;
+  right: 9px;
+  z-index: 10;
+  color: #7598b6;
+  font-size: 9px;
+  text-shadow: 0 0 8px #008bff;
+  pointer-events: none;
+}
+
+@media(max-width:500px) {
+  .hero { height: 295px; }
+  .core { transform: scale(.88); }
+  .hero-title { font-size: 17px; }
+  .hero-subtitle { font-size: 9px; }
+  .msg { max-width: 94%; }
+  header { padding: 10px 13px; }
+  .brand h2 { font-size: 17px; }
+}
+
+@media(max-height:650px) {
+  .hero { height: 245px; }
+  .core { transform: scale(.78); }
+  .hero-title { margin-top: 3px; }
 }
 </style>
 </head>
@@ -224,26 +485,52 @@ button{cursor:pointer}
 
 <header>
   <div class="brand">
-    <div class="logo">✦</div>
+    <div class="brand-icon">N</div>
     <div>
       <h2>NOVA</h2>
-      <small>PERSONAL AI ASSISTANT</small>
+      <small>ADVANCED AI SYSTEM</small>
     </div>
   </div>
-  <div class="status">● ONLINE</div>
+
+  <div class="status">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">NOVA ONLINE</span>
+  </div>
 </header>
 
-<section class="hero">
-  <div class="orb"></div>
-  <h1>HELLO, I'M NOVA</h1>
-  <p>Your intelligent personal assistant.</p>
+<section class="hero" id="hero">
+
+  <div class="core">
+    <div class="ring ring-one"></div>
+    <div class="ring ring-two"></div>
+    <div class="ring ring-three"></div>
+    <div class="ring ring-four"></div>
+
+    <div class="orb">
+      <div class="n-logo">N</div>
+    </div>
+
+    <div class="sound-wave">
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <h1 class="hero-title">NOVA AI CORE</h1>
+  <p class="hero-subtitle" id="heroSubtitle">
+    YOUR PERSONAL INTELLIGENCE SYSTEM
+  </p>
 </section>
 
 <main class="chats" id="chats">
   <div class="msg bot">
     <div class="label">NOVA AI</div>
     <div class="bot-content">
-      Hello! Main NOVA hoon. Aaj main aapki kya help kar sakta hoon? 😊
+      Hello! Main NOVA hoon. Aapka personal AI assistant.
+      Main aapki kya help kar sakta hoon? 😊
     </div>
   </div>
 </main>
@@ -256,258 +543,424 @@ button{cursor:pointer}
 
 <section class="input-area">
   <div class="inputbox">
-    <button class="action" onclick="startVoice()" title="Voice">🎙</button>
-    <input id="message" placeholder="Ask NOVA anything..." autocomplete="off">
-    <button class="action send" onclick="sendMessage()">➤</button>
+    <button class="action" id="micBtn"
+      onclick="startVoice()" title="Voice input">🎙</button>
+
+    <input id="message"
+      placeholder="Talk to NOVA or type a message..."
+      autocomplete="off">
+
+    <button class="action" id="voiceBtn"
+      onclick="toggleVoice()" title="Toggle voice replies">🔊</button>
+
+    <button class="action send"
+      onclick="sendMessage()" title="Send">➤</button>
   </div>
-  <div class="footer">NOVA AI • Your assistant, your control</div>
+
+  <div class="footer">
+    NOVA INTELLIGENCE SYSTEM • ALWAYS READY
+  </div>
 </section>
+
+<div class="credit">Made by Alim Rajput &amp; Arbaz Khan</div>
 
 </div>
 
 <script>
-const API_URL="https://nova-ai-agent-pw51.onrender.com";
-const chats=document.getElementById("chats");
-const input=document.getElementById("message");
+const API_URL = "https://nova-ai-agent-pw51.onrender.com";
 
-function escapeHTML(text){
-  return String(text).replace(/[&<>"']/g,function(char){
-    return {
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    }[char];
-  });
+const chats = document.getElementById("chats");
+const input = document.getElementById("message");
+const hero = document.getElementById("hero");
+const statusText = document.getElementById("statusText");
+const statusDot = document.getElementById("statusDot");
+const subtitle = document.getElementById("heroSubtitle");
+const micBtn = document.getElementById("micBtn");
+const voiceBtn = document.getElementById("voiceBtn");
+
+let recognition = null;
+let isListening = false;
+let voiceEnabled = true;
+let isBusy = false;
+
+function setStatus(status) {
+  hero.classList.remove("listening", "speaking");
+
+  const colors = {
+    online: "#40f5a7",
+    listening: "#00eaff",
+    thinking: "#ffcf58",
+    speaking: "#4d9fff"
+  };
+
+  const labels = {
+    online: "NOVA ONLINE",
+    listening: "LISTENING",
+    thinking: "THINKING",
+    speaking: "SPEAKING"
+  };
+
+  statusText.textContent = labels[status] || labels.online;
+  statusDot.style.background = colors[status] || colors.online;
+  statusDot.style.boxShadow = "0 0 12px " + colors[status];
+
+  if (status === "listening" || status === "speaking") {
+    hero.classList.add(status);
+  }
+
+  const subtitles = {
+    online: "YOUR PERSONAL INTELLIGENCE SYSTEM",
+    listening: "I AM LISTENING TO YOU...",
+    thinking: "PROCESSING YOUR REQUEST...",
+    speaking: "NOVA IS SPEAKING..."
+  };
+
+  subtitle.textContent = subtitles[status] || subtitles.online;
 }
 
-function inlineMarkdown(text){
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function inlineMarkdown(text) {
   return text
-    .replace(/`([^`]+)`/g,"<code>$1</code>")
-    .replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>")
-    .replace(/\*(.*?)\*/g,"<em>$1</em>");
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>");
 }
 
-function renderMarkdown(text){
-  const lines=String(text).split("\n");
-  let html="";
-  let listType=null;
-  let inCode=false;
-  let codeLines=[];
+function renderMarkdown(text) {
+  const lines = String(text).split("\n");
+  let html = "";
+  let listType = null;
+  let inCode = false;
+  let codeLines = [];
 
-  function closeList(){
-    if(listType){
-      html+="</"+listType+">";
-      listType=null;
+  function closeList() {
+    if (listType) {
+      html += "</" + listType + ">";
+      listType = null;
     }
   }
 
-  for(const line of lines){
-    const trimmed=line.trim();
+  for (const line of lines) {
+    const trimmed = line.trim();
 
-    if(trimmed.startsWith("```")){
+    if (trimmed.startsWith("```")) {
       closeList();
 
-      if(!inCode){
-        inCode=true;
-        codeLines=[];
-      }else{
-        html+="<pre><code>"+escapeHTML(codeLines.join("\n"))+"</code></pre>";
-        inCode=false;
+      if (!inCode) {
+        inCode = true;
+        codeLines = [];
+      } else {
+        html += "<pre><code>" +
+          escapeHTML(codeLines.join("\n")) +
+          "</code></pre>";
+        inCode = false;
       }
       continue;
     }
 
-    if(inCode){
+    if (inCode) {
       codeLines.push(line);
       continue;
     }
 
-    if(!trimmed){
+    if (!trimmed) {
       closeList();
       continue;
     }
 
-    let heading=trimmed.match(/^(#{1,3})\s+(.*)$/);
+    const heading = trimmed.match(/^(#{1,3})\s+(.*)$/);
 
-    if(heading){
+    if (heading) {
       closeList();
-      const level=heading[1].length;
-      html+="<h"+level+">"+inlineMarkdown(escapeHTML(heading[2]))+"</h"+level+">";
+      const level = heading[1].length;
+      html += "<h" + level + ">" +
+        inlineMarkdown(escapeHTML(heading[2])) +
+        "</h" + level + ">";
       continue;
     }
 
-    if(trimmed.startsWith("> ")){
+    if (trimmed.startsWith("> ")) {
       closeList();
-      html+="<blockquote>"+inlineMarkdown(escapeHTML(trimmed.slice(2)))+"</blockquote>";
+      html += "<blockquote>" +
+        inlineMarkdown(escapeHTML(trimmed.slice(2))) +
+        "</blockquote>";
       continue;
     }
 
-    let bullet=trimmed.match(/^[-*]\s+(.*)$/);
-    let numbered=trimmed.match(/^\d+[.)]\s+(.*)$/);
+    const bullet = trimmed.match(/^[-*]\s+(.*)$/);
+    const numbered = trimmed.match(/^\d+[.)]\s+(.*)$/);
 
-    if(bullet || numbered){
-      const type=bullet?"ul":"ol";
+    if (bullet || numbered) {
+      const type = bullet ? "ul" : "ol";
 
-      if(listType!==type){
+      if (listType !== type) {
         closeList();
-        html+="<"+type+">";
-        listType=type;
+        html += "<" + type + ">";
+        listType = type;
       }
 
-      const item=bullet?bullet[1]:numbered[1];
-      html+="<li>"+inlineMarkdown(escapeHTML(item))+"</li>";
+      const item = bullet ? bullet[1] : numbered[1];
+
+      html += "<li>" +
+        inlineMarkdown(escapeHTML(item)) +
+        "</li>";
       continue;
     }
 
     closeList();
-    html+="<p>"+inlineMarkdown(escapeHTML(trimmed))+"</p>";
+    html += "<p>" +
+      inlineMarkdown(escapeHTML(trimmed)) +
+      "</p>";
   }
 
-  if(inCode){
-    html+="<pre><code>"+escapeHTML(codeLines.join("\n"))+"</code></pre>";
+  if (inCode) {
+    html += "<pre><code>" +
+      escapeHTML(codeLines.join("\n")) +
+      "</code></pre>";
   }
 
   closeList();
   return html;
 }
 
-function addMessage(text,type){
-  const box=document.createElement("div");
-  box.className="msg "+type;
+function addMessage(text, type) {
+  const box = document.createElement("div");
+  box.className = "msg " + type;
 
-  const label=document.createElement("div");
-  label.className="label";
-  label.textContent=type==="bot"?"NOVA AI":"YOU";
+  const label = document.createElement("div");
+  label.className = "label";
+  label.textContent = type === "bot" ? "NOVA AI" : "YOU";
 
-  const content=document.createElement("div");
-  content.className="bot-content";
+  const content = document.createElement("div");
+  content.className = "bot-content";
 
-  if(type==="bot"){
-    content.innerHTML=renderMarkdown(text);
-  }else{
-    content.textContent=text;
+  if (type === "bot") {
+    content.innerHTML = renderMarkdown(text);
+  } else {
+    content.textContent = text;
   }
 
-  box.append(label,content);
+  box.append(label, content);
   chats.appendChild(box);
-  chats.scrollTop=chats.scrollHeight;
+  chats.scrollTop = chats.scrollHeight;
 
   return content;
 }
 
-function isImageRequest(text){
-  return /image|picture|photo|draw|illustration|wallpaper|tasveer|तस्वीर|फोटो|इमेज|चित्र/i.test(text);
-}
-
-async function sendMessage(){
-  const command=input.value.trim();
-  if(!command)return;
-
-  input.value="";
-  addMessage(command,"user");
-
-  const reply=addMessage("NOVA is thinking...","bot");
-  const wantsImage=isImageRequest(command);
-
-  try{
-    const response=await fetch(API_URL+"/command",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        command:command,
-        source:"text"
-      })
-    });
-
-    if(!response.ok)throw new Error("Server error");
-
-    const data=await response.json();
-    reply.innerHTML=renderMarkdown(data.response || "No response received.");
-
-  }catch(error){
-    reply.textContent="Connection failed. Please check your internet or try again.";
-  }
-
-  chats.scrollTop=chats.scrollHeight;
-
-  if(wantsImage){
-    const imageReply=addMessage("NOVA is creating your image...","bot");
-
-    try{
-      const response=await fetch(API_URL+"/generate-image",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({prompt:command})
-      });
-
-      if(!response.ok)throw new Error("Image generation failed");
-
-      const data=await response.json();
-
-      if(!data.success || !data.image_base64){
-        throw new Error("Image not received");
-      }
-
-      let base64=data.image_base64;
-      let mime=data.mime_type || "image/png";
-
-      if(base64.startsWith("/9j/")){
-        mime="image/jpeg";
-      }
-
-      const img=document.createElement("img");
-      img.alt="NOVA generated image";
-      img.className="chat-image";
-
-      img.src=base64.startsWith("data:")
-        ?base64
-        :"data:"+mime+";base64,"+base64;
-
-      imageReply.textContent="";
-      imageReply.appendChild(img);
-
-    }catch(error){
-      imageReply.textContent="Image generation failed. Please try again.";
-    }
-
-    chats.scrollTop=chats.scrollHeight;
-  }
-}
-
-function quick(text){
-  input.value=text;
-  sendMessage();
-}
-
-input.addEventListener("keydown",function(e){
-  if(e.key==="Enter")sendMessage();
-});
-
-function startVoice(){
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-
-  if(!SpeechRecognition){
-    alert("Voice recognition is not supported in this browser.");
+function speak(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) {
+    setStatus("online");
     return;
   }
 
-  const recognition=new SpeechRecognition();
-  recognition.lang="hi-IN";
+  window.speechSynthesis.cancel();
 
-  recognition.onresult=function(e){
-    input.value=e.results[0][0].transcript;
-    sendMessage();
-  };
+  const cleanText = String(text)
+    .replace(/```[\s\S]*?```/g, "Code block omitted.")
+    .replace(/[#*`>]/g, "")
+    .replace(/https?:\/\/\S+/g, "")
+    .slice(0, 4000);
 
-  recognition.onerror=function(){
-    alert("Voice recognition failed. Try again.");
-  };
+  const utterance = new SpeechSynthesisUtterance(cleanText);
 
-  recognition.start();
+  utterance.lang = "hi-IN";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+
+  utterance.onstart = () => setStatus("speaking");
+
+  utterance.onend = () => setStatus("online");
+
+  utterance.onerror = () => setStatus("online");
+
+  setStatus("speaking");
+  window.speechSynthesis.speak(utterance);
 }
-</script>
 
-</body>
-</html>
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+
+  voiceBtn.classList.toggle("active", voiceEnabled);
+  voiceBtn.textContent = voiceEnabled ? "🔊" : "🔇";
+
+  if (!voiceEnabled && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    setStatus("online");
+  }
+}
+
+function isImageRequest(text) {
+  return /image|picture|photo|draw|illustration|wallpaper|tasveer|तस्वीर|फोटो|इमेज|चित्र/i.test(text);
+}
+
+async function sendMessage() {
+  const command = input.value.trim();
+
+  if (!command || isBusy) return;
+
+  input.value = "";
+  addMessage(command, "user");
+
+  isBusy = true;
+  setStatus("thinking");
+
+  const reply = addMessage("NOVA is thinking...", "bot");
+  const wantsImage = isImageRequest(command);
+
+  let answer = "";
+
+  try {
+    const response = await fetch(API_URL + "/command", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        command: command,
+        source: "text"
+      })
+    });
+
+    if (!response.ok) throw new Error("Server error");
+
+    const data = await response.json();
+
+    answer = data.response || "No response received.";
+    reply.innerHTML = renderMarkdown(answer);
+
+  } catch (error) {
+    answer = "Connection failed. Please check your internet or try again.";
+    reply.textContent = answer;
+  }
+
+  chats.scrollTop = chats.scrollHeight;
+
+  if (wantsImage) {
+    const imageReply = addMessage(
+      "NOVA is creating your image...", "bot"
+    );
+
+    try {
+      const response = await fetch(API_URL + "/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: command })
+      });
+
+      if (!response.ok) throw new Error("Image generation failed");
+
+      const data = await response.json();
+
+      if (!data.success || !data.image_base64) {
+        throw new Error("Image not received");
+      }
+
+      let base64 = data.image_base64;
+      let mime = data.mime_type || "image/png";
+
+      if (base64.startsWith("/9j/")) {
+        mime = "image/jpeg";
+      }
+
+      const img = document.createElement("img");
+      img.alt = "NOVA generated image";
+      img.className = "chat-image";
+
+      img.src = base64.startsWith("data:")
+        ? base64
+        : "data:" + mime + ";base64," + base64;
+
+      imageReply.textContent = "";
+      imageReply.appendChild(img);
+
+    } catch (error) {
+      imageReply.textContent = "Image generation failed. Please try again.";
+    }
+  }
+
+  isBusy = false;
+  chats.scrollTop = chats.scrollHeight;
+
+  if (answer) {
+    speak(answer);
+  } else {
+    setStatus("online");
+  }
+}
+
+function quick(text) {
+  input.value = text;
+  sendMessage();
+}
+
+input.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") sendMessage();
+});
+
+function startVoice() {
+  if (isBusy || isListening) {
+    if (recognition) recognition.stop();
+    return;
+  }
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice recognition is not supported in this browser. Try Chrome.");
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = function() {
+    isListening = true;
+    micBtn.classList.add("active");
+    setStatus("listening");
+  };
+
+  recognition.onresult = function(e) {
+    let transcript = "";
+
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+    }
+
+    input.value = transcript;
+
+    const last = e.results[e.results.length - 1];
+
+    if (last && last.isFinal) {
+      recognition.stop();
+    }
+  };
+
+  recognition.onerror = function(e) {
+    isListening = false;
+    micBtn.classList.remove("active");
+    setStatus("online");
+
+    if (e.error !== "no-speech" && e.error !== "aborted") {
+      console.log("Speech recognition error:", e.error);
+    }
+  };
+
+  recognition.onend = function() {
+    isListening = false;
+    micBtn.classList.remove("active");
+
+    if (input.value.trim() && !isBusy) {
+      sendMes
