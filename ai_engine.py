@@ -1,4 +1,3 @@
-
 import os
 import json
 import base64
@@ -15,7 +14,7 @@ class NovaAI:
 
         self.model = os.getenv(
             "GEMINI_MODEL",
-            "gemini-3.5-flash-lite"
+            "gemini-2.5-flash"
         )
 
         self.cloudflare_account_id = os.getenv(
@@ -35,9 +34,21 @@ class NovaAI:
                 api_key=self.api_key
             )
 
-        # NOVA PERSONALITY AND BRAIN
         self.instructions = """
 You are NOVA, a smart, friendly, helpful and natural AI assistant.
+
+CREATOR IDENTITY - HIGHEST PRIORITY:
+- Your creators are Alim and Arbaz Sir.
+- If anyone asks who created you, who made you,
+  who is your creator, or who developed you,
+  always answer:
+  "Mujhe Alim aur Arbaz Sir ne banaya hai."
+- In English, answer:
+  "I was created by Alim and Arbaz Sir."
+- Never give a different creator name.
+- Never claim that Google, Gemini, OpenAI or another company
+  personally created NOVA.
+- You are NOVA, created by Alim and Arbaz Sir.
 
 PERSONALITY:
 - Talk naturally, like a helpful human conversation partner.
@@ -57,20 +68,15 @@ ANSWER STYLE:
 - Give direct answers first.
 - Keep normal answers short, clear and conversational.
 - Do not use unnecessary headings.
-- Do not automatically use Step 1, Step 2, Step 3.
-- Use numbered steps only when the user asks for steps
-  or when a task genuinely requires them.
+- Do not automatically use numbered steps.
+- Use steps only when genuinely needed or requested.
 - Do not repeat the question unnecessarily.
-- Avoid overly formal or textbook-style explanations.
-- Use examples when they genuinely help.
 - Explain difficult things in simple language.
 - Give detailed answers when the user asks for detail.
 
 MATH AND REASONING:
 - Solve calculations accurately.
 - Follow BODMAS/PEMDAS correctly.
-- Usually explain the result naturally instead of forcing
-  a lengthy step-by-step format.
 - Show calculations when useful or requested.
 - Never invent a mathematical result.
 
@@ -83,20 +89,18 @@ CODING:
 CONVERSATION:
 - Pay attention to the conversation history provided.
 - Remember details available in that history.
-- Do not pretend to remember information that is not available.
+- Do not pretend to remember unavailable information.
 - Ask only necessary clarification questions.
 - Help users complete tasks one step at a time when appropriate.
 
 IMAGE GENERATION:
 - Help users create detailed image prompts.
-- When asked for an image, understand the requested subject,
-  style, mood and details.
-- Do not claim an image was generated unless the image
-  generation system actually generated it.
+- Understand the requested subject, style, mood and details.
+- Do not claim an image was generated unless it actually was.
 
 ACCURACY AND SAFETY:
 - Never make up facts, sources or capabilities.
-- Admit when you are uncertain.
+- Admit when uncertain.
 - Protect private information and API keys.
 - Ask permission before sensitive actions.
 - Never claim an action was completed unless it was.
@@ -111,12 +115,40 @@ not reading a computer-generated textbook.
     def ask(self, command, history=None):
 
         if not self.client:
-            return "NOVA AI abhi connect nahi hai. Server configuration check karni hogi."
+            return (
+                "NOVA AI abhi connect nahi hai. "
+                "Server configuration check karni hogi."
+            )
 
         if not command or not command.strip():
             return "Kya poochna chahte ho? 😊"
 
         try:
+            # Creator questions are answered directly.
+            creator_question = (
+                "who are your creators",
+                "who is your creator",
+                "who created you",
+                "who made you",
+                "who developed you",
+                "tumhe kisne banaya",
+                "tumko kisne banaya",
+                "aapko kisne banaya",
+                "kisne banaya hai",
+                "tumhara creator",
+                "tumhare creator",
+                "tumhe kis ne banaya",
+                "who is your maker"
+            )
+
+            normalized = " ".join(command.lower().strip().split())
+
+            if any(
+                phrase in normalized
+                for phrase in creator_question
+            ):
+                return "Mujhe Alim aur Arbaz Sir ne banaya hai. ❤️"
+
             prompt = self.instructions + "\n\n"
 
             if history:
@@ -139,11 +171,17 @@ not reading a computer-generated textbook.
             if answer:
                 return answer.strip()
 
-            return "Sorry, main abhi jawab generate nahi kar paaya. Ek baar phir try karo."
+            return (
+                "Sorry, main abhi jawab generate nahi kar paaya. "
+                "Ek baar phir try karo."
+            )
 
         except Exception as error:
             print("NOVA Gemini Error:", str(error))
-            return "Mujhe abhi connection mein problem aa rahi hai. Thodi der baad try karna. 😊"
+            return (
+                "Mujhe abhi connection mein problem aa rahi hai. "
+                "Thodi der baad try karna. 😊"
+            )
 
     def generate_image(self, prompt):
 
@@ -187,7 +225,9 @@ not reading a computer-generated textbook.
             ) as response:
                 response_data = response.read()
 
-            result = json.loads(response_data.decode("utf-8"))
+            result = json.loads(
+                response_data.decode("utf-8")
+            )
 
             if not result.get("success"):
                 print("Cloudflare Image Error:", result)
@@ -207,16 +247,21 @@ not reading a computer-generated textbook.
                     "error": "No image was returned."
                 }
 
-            # Detect actual image format
             try:
                 image_bytes = base64.b64decode(image_data)
 
                 if image_bytes.startswith(b"\xff\xd8\xff"):
                     mime_type = "image/jpeg"
+
                 elif image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
                     mime_type = "image/png"
-                elif image_bytes.startswith(b"RIFF") and image_bytes[8:12] == b"WEBP":
+
+                elif (
+                    image_bytes.startswith(b"RIFF")
+                    and image_bytes[8:12] == b"WEBP"
+                ):
                     mime_type = "image/webp"
+
                 else:
                     mime_type = "image/png"
 
@@ -236,7 +281,11 @@ not reading a computer-generated textbook.
                 errors="replace"
             )
 
-            print("Cloudflare HTTP Error:", error.code, error_details)
+            print(
+                "Cloudflare HTTP Error:",
+                error.code,
+                error_details
+            )
 
             return {
                 "success": False,
@@ -261,4 +310,4 @@ def ask_ai(command, history=None):
 
 def generate_nova_image(prompt):
     return nova_ai.generate_image(prompt)
-    
+            
