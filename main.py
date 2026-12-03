@@ -1,19 +1,16 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Optional
 
-from brain import ask_nova
+from ai_engine import ask_ai
 from task_manager import NovaTaskManager
 
 app = FastAPI(
     title="NOVA AI",
-    description="Multilingual Voice Controlled AI Assistant",
-    version="1.0.0"
+    description="NOVA Cloud AI Assistant",
+    version="2.0.0"
 )
 
-# Frontend connection
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -26,44 +23,34 @@ app.add_middleware(
     allow_headers=["Content-Type", "Accept"]
 )
 
-# Initialize task manager
 tasks = NovaTaskManager()
 
 
-# Command request model
 class CommandRequest(BaseModel):
     command: str
     source: str = "text"
 
 
-# Task request model
 class TaskRequest(BaseModel):
     task: str
 
 
-# Home endpoint
 @app.get("/")
 def home():
     return {
         "assistant": "NOVA AI",
         "status": "online",
-        "version": "1.0.0",
-        "message": "NOVA is ready"
+        "brain": "Gemini AI"
     }
 
 
-# Health check
 @app.get("/health")
 def health():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
 
 
-# Receive text and voice commands
 @app.post("/command")
 def receive_command(data: CommandRequest):
-
     command = data.command.strip()
 
     if not command:
@@ -73,7 +60,7 @@ def receive_command(data: CommandRequest):
         )
 
     try:
-        response = ask_nova(command)
+        response = ask_ai(command)
 
         return {
             "success": True,
@@ -83,17 +70,15 @@ def receive_command(data: CommandRequest):
             "response": response
         }
 
-    except Exception as error:
+    except Exception:
         raise HTTPException(
             status_code=500,
             detail="NOVA could not process the command"
         )
 
 
-# Create a task
 @app.post("/tasks")
 def create_task(data: TaskRequest):
-
     task = data.task.strip()
 
     if not task:
@@ -102,25 +87,10 @@ def create_task(data: TaskRequest):
             detail="Task cannot be empty"
         )
 
-    try:
-        return tasks.create_task(task)
-
-    except Exception:
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to create task"
-        )
+    return tasks.create_task(task)
 
 
-# Get all tasks
 @app.get("/tasks")
 def get_tasks():
-
-    try:
-        return tasks.get_tasks()
-
-    except Exception:
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to retrieve tasks"
-        )
+    return tasks.get_tasks()
+    
