@@ -1,4 +1,5 @@
 import os
+import base64
 from google import genai
 
 
@@ -6,9 +7,15 @@ class NovaAI:
 
     def __init__(self):
         self.api_key = os.getenv("GEMINI_API_KEY")
+
         self.model = os.getenv(
             "GEMINI_MODEL",
-            "gemini-2.5-flash"
+            "gemini-3.5-flash-lite"
+        )
+
+        self.image_model = os.getenv(
+            "NOVA_IMAGE_MODEL",
+            "gemini-2.5-flash-image"
         )
 
         self.client = None
@@ -70,10 +77,78 @@ Rules:
             print("NOVA Gemini Error:", str(error))
             return "NOVA AI connection error. Please try again."
 
- 
+    def generate_image(self, prompt):
+
+        if not self.client:
+            return {
+                "success": False,
+                "error": "NOVA AI is not connected."
+            }
+
+        if not prompt or not prompt.strip():
+            return {
+                "success": False,
+                "error": "Please enter an image prompt."
+            }
+
+        try:
+            response = self.client.models.generate_content(
+                model=self.image_model,
+                contents=(
+                    "Generate a high-quality image based on this prompt: "
+                    + prompt.strip()
+                ),
+                config={
+                    "response_modalities": ["TEXT", "IMAGE"]
+                }
+            )
+
+            image_data = None
+            mime_type = "image/png"
+            description = ""
+
+            for part in response.parts:
+                if part.text:
+                    description += part.text
+
+                if part.inline_data:
+                    image_data = base64.b64encode(
+                        part.inline_data.data
+                    ).decode("utf-8")
+
+                    mime_type = (
+                        part.inline_data.mime_type or "image/png"
+                    )
+
+            if not image_data:
+                return {
+                    "success": False,
+                    "error": "The image model did not return an image.",
+                    "message": description
+                }
+
+            return {
+                "success": True,
+                "message": description or "Image generated successfully.",
+                "image_base64": image_data,
+                "mime_type": mime_type
+            }
+
+        except Exception as error:
+            print("NOVA Image Error:", str(error))
+            return {
+                "success": False,
+                "error": "Image generation failed. Please try again."
+            }
+
+
 nova_ai = NovaAI()
 
 
 def ask_ai(command, history=None):
     return nova_ai.ask(command, history)
-    
+
+
+def generate_nova_image(prompt):
+    return nova_ai.generate_image(prompt)
+            
