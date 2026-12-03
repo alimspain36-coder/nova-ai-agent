@@ -4,404 +4,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>NOVA AI Assistant</title>
+<title>NOVA AI | Personal Assistant</title>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#080b14;color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ display:flex;justify-content:center;
 }
-
-body {
-    margin: 0;
-    padding: 20px;
-    background: #080b14;
-    color: white;
-    font-family: Arial, sans-serif;
+.app{
+ width:100%;max-width:650px;height:100vh;
+ display:flex;flex-direction:column;
+ background:radial-gradient(ellipse at top,#17213b,#080b14 65%);
 }
-
-.container {
-    max-width: 900px;
-    margin: auto;
+header{
+ padding:18px;display:flex;align-items:center;
+ justify-content:space-between;
+ border-bottom:1px solid #263047;
 }
-
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:44px;height:44px;border-radius:15px;
+ display:grid;place-items:center;font-size:22px;
+ background:linear-gradient(135deg,#00d5ff,#6655ff);
+ box-shadow:0 0 25px #087bff66;
 }
-
-h1 {
-    color: #8b9cff;
-    letter-spacing: 4px;
+.brand h2{letter-spacing:3px;font-size:21px}
+.brand small{color:#8998b8;font-size:11px}
+.status{color:#42e9a1;font-size:12px}
+.hero{text-align:center;padding:27px 15px 15px}
+.orb{
+ width:110px;height:110px;margin:auto auto 15px;
+ border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#a8f5ff,#347bff 45%,#111d52 75%);
+ box-shadow:0 0 35px #147dff88,0 0 80px #553dff33;
+ animation:pulse 3s infinite;
 }
-
-.status {
-    color: #ffbd59;
-    font-size: 14px;
+@keyframes pulse{
+ 50%{transform:scale(1.06);box-shadow:0 0 55px #147dffbb}
 }
-
-.subtitle {
-    text-align: center;
-    color: #aab2cc;
+.hero h1{font-size:26px;letter-spacing:2px}
+.hero p{color:#8c9ab8;font-size:13px;margin-top:8px}
+.chats{
+ flex:1;overflow-y:auto;padding:15px;
+ display:flex;flex-direction:column;gap:13px;
 }
-
-.orb {
-    width: 140px;
-    height: 140px;
-    margin: 50px auto 20px;
-    border-radius: 50%;
-    background: radial-gradient(
-        circle,
-        #a0b0ff,
-        #5145c9,
-        #11152b
-    );
-    box-shadow: 0 0 55px #5555ff;
+.msg{
+ max-width:85%;padding:13px 15px;
+ border-radius:17px;line-height:1.5;font-size:14px;
+ overflow-wrap:anywhere;
 }
-
-.chat {
-    height: 350px;
-    overflow-y: auto;
-    margin-top: 35px;
-    padding: 15px;
-    background: #111827;
-    border-radius: 18px;
+.bot{align-self:flex-start;background:#18243a;border:1px solid #263b60}
+.user{align-self:flex-end;background:linear-gradient(135deg,#1269bb,#5146bd)}
+.label{font-size:10px;color:#9db4dc;margin-bottom:5px}
+.quick{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
+.quick button{
+ white-space:nowrap;background:#131d30;color:#b9d9ff;
+ border:1px solid #293b5c;border-radius:20px;
+ padding:9px 13px;font-size:12px;
 }
-
-.message {
-    padding: 14px;
-    margin: 12px 0;
-    background: #202b42;
-    border-radius: 12px;
-    overflow-wrap: anywhere;
+.input-area{padding:12px 14px 18px;border-top:1px solid #263047}
+.inputbox{
+ display:flex;gap:8px;background:#131d30;
+ border:1px solid #30466b;border-radius:17px;padding:8px;
 }
-
-.controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 20px;
+input{
+ flex:1;min-width:0;background:transparent;border:0;
+ outline:none;color:white;font-size:15px;padding:8px;
 }
-
-input, select {
-    min-width: 0;
-    padding: 15px;
-    border: 1px solid #394566;
-    border-radius: 10px;
-    background: #111827;
-    color: white;
+.action{
+ border:0;border-radius:12px;width:43px;height:43px;
+ background:#263957;color:white;font-size:18px;
 }
-
-input {
-    flex: 1;
-}
-
-button {
-    padding: 14px 20px;
-    border: none;
-    border-radius: 10px;
-    background: #596dff;
-    color: white;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.options {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 18px;
-}
-
-.mic {
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    font-size: 25px;
-}
-
-.voice-active {
-    background: #e04455;
-    box-shadow: 0 0 20px #e04455;
-}
-
-@media(max-width: 600px) {
-    .controls {
-        flex-wrap: wrap;
-    }
-
-    .controls input {
-        width: 100%;
-        flex-basis: 100%;
-    }
+.send{background:linear-gradient(135deg,#087eff,#7357ff)}
+.footer{text-align:center;color:#65738e;font-size:10px;margin-top:10px}
+button{cursor:pointer}
+@media(max-width:400px){
+ .hero{padding-top:18px}
+ .orb{width:85px;height:85px}
 }
 </style>
 </head>
 
 <body>
-
-<div class="container">
+<div class="app">
 
 <header>
-    <h1>NOVA AI</h1>
-    <span class="status" id="connection">
-        ● CONNECTING...
-    </span>
+ <div class="brand">
+  <div class="logo">✦</div>
+  <div>
+   <h2>NOVA</h2>
+   <small>PERSONAL AI ASSISTANT</small>
+  </div>
+ </div>
+ <div class="status">● ONLINE</div>
 </header>
 
-<div class="orb"></div>
+<section class="hero">
+ <div class="orb"></div>
+ <h1>HELLO, I'M NOVA</h1>
+ <p>Your intelligent personal assistant.</p>
+</section>
 
-<p class="subtitle">
-    Your Multilingual AI Assistant
-</p>
+<main class="chats" id="chats">
+ <div class="msg bot">
+  <div class="label">NOVA AI</div>
+  Hello! Main NOVA hoon. Aaj main aapki kya help kar sakta hoon?
+ </div>
+</main>
 
-<div class="chat" id="chat" aria-live="polite">
-    <div class="message">
-        <b>NOVA:</b> Hello! I am NOVA. How can I help you?
-    </div>
+<div class="quick">
+ <button onclick="quick('Hello NOVA')">Hello</button>
+ <button onclick="quick('What can you do?')">Capabilities</button>
+ <button onclick="quick('What is the time?')">Time</button>
 </div>
 
-<div class="controls">
-
-    <input
-        id="command"
-        type="text"
-        placeholder="Type your command..."
-        autocomplete="off"
-    >
-
-    <button id="sendButton" onclick="sendCommand()">
-        SEND
-    </button>
-
-</div>
-
-<div class="options">
-
-    <select id="language">
-        <option value="hi-IN">Hindi</option>
-        <option value="en-US">English</option>
-        <option value="ur-PK">Urdu</option>
-    </select>
-
-    <button
-        class="mic"
-        id="micButton"
-        onclick="startVoice()"
-        title="Speak to NOVA"
-    >
-        🎤
-    </button>
-
-</div>
-
-<p class="subtitle" id="voiceStatus">
-    Type or speak to NOVA
-</p>
+<section class="input-area">
+ <div class="inputbox">
+  <button class="action" onclick="startVoice()" title="Voice">🎙</button>
+  <input id="message" placeholder="Ask NOVA anything..." autocomplete="off">
+  <button class="action send" onclick="sendMessage()">➤</button>
+ </div>
+ <div class="footer">NOVA AI • Your assistant, your control</div>
+</section>
 
 </div>
 
 <script>
+const API_URL="https://nova-ai-agent-pw51.onrender.com";
+const chats=document.getElementById("chats");
+const input=document.getElementById("message");
 
-const API_URL =
-"https://nova-ai-agent-pw51.onrender.com";
-
-const chat = document.getElementById("chat");
-const input = document.getElementById("command");
-const connection = document.getElementById("connection");
-const voiceStatus = document.getElementById("voiceStatus");
-const sendButton = document.getElementById("sendButton");
-const micButton = document.getElementById("micButton");
-
-function addMessage(sender, message) {
-
-    const div = document.createElement("div");
-    div.className = "message";
-
-    const title = document.createElement("b");
-    title.textContent = sender + ": ";
-
-    const content = document.createElement("span");
-    content.textContent = String(message);
-
-    div.append(title, content);
-    chat.appendChild(div);
-
-    chat.scrollTop = chat.scrollHeight;
+function addMessage(text,type){
+ const box=document.createElement("div");
+ box.className="msg "+type;
+ const label=document.createElement("div");
+ label.className="label";
+ label.textContent=type==="bot"?"NOVA AI":"YOU";
+ const content=document.createElement("div");
+ content.textContent=text;
+ box.append(label,content);
+ chats.appendChild(box);
+ chats.scrollTop=chats.scrollHeight;
+ return content;
 }
 
-async function checkConnection() {
+async function sendMessage(){
+ const command=input.value.trim();
+ if(!command)return;
 
-    connection.textContent = "● CONNECTING...";
+ input.value="";
+ addMessage(command,"user");
 
-    try {
+ const reply=addMessage("NOVA is thinking...","bot");
 
-        const response = await fetch(API_URL + "/", {
-            method: "GET"
-        });
+ try{
+  const response=await fetch(API_URL+"/command",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({command:command,source:"text"})
+  });
 
-        if (!response.ok) {
-            throw new Error("Server returned " + response.status);
-        }
+  if(!response.ok)throw new Error("Server error");
 
-        connection.textContent = "● BACKEND ONLINE";
-        connection.style.color = "#43e6a1";
-
-    } catch (error) {
-
-        connection.textContent = "● CONNECTION ERROR";
-        connection.style.color = "#ff6565";
-
-    }
+  const data=await response.json();
+  reply.textContent=data.response || "No response received.";
+ }catch(error){
+  reply.textContent="Connection failed. Please check your internet or try again.";
+ }
+ chats.scrollTop=chats.scrollHeight;
 }
 
-async function sendCommand(source = "text") {
-
-    const command = input.value.trim();
-
-    if (!command) return;
-
-    addMessage("YOU", command);
-
-    input.value = "";
-
-    sendButton.disabled = true;
-
-    voiceStatus.textContent = "NOVA is processing...";
-
-    try {
-
-        const response = await fetch(
-            API_URL + "/command",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    command: command,
-                    source: source
-                })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                result.detail
-                    ? JSON.stringify(result.detail)
-                    : "Server error: " + response.status
-            );
-        }
-
-        const answer =
-            result.response ||
-            result.message ||
-            result.command ||
-            "NOVA received your command.";
-
-        addMessage("NOVA", answer);
-
-        voiceStatus.textContent = "Ready for your next command";
-
-    } catch (error) {
-
-        addMessage(
-            "NOVA",
-            "Connection failed: " + error.message
-        );
-
-        voiceStatus.textContent =
-            "Check backend connection and try again.";
-
-    } finally {
-
-        sendButton.disabled = false;
-        input.focus();
-
-    }
+function quick(text){
+ input.value=text;
+ sendMessage();
 }
 
-input.addEventListener("keydown", function(event) {
-
-    if (event.key === "Enter") {
-        sendCommand("text");
-    }
-
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
 });
 
-function startVoice() {
-
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-
-        addMessage(
-            "NOVA",
-            "Voice recognition is not supported in this browser."
-        );
-
-        return;
-    }
-
-    const recognition = new SpeechRecognition();
-
-    recognition.lang =
-        document.getElementById("language").value;
-
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = function() {
-
-        voiceStatus.textContent = "Listening...";
-        micButton.classList.add("voice-active");
-
-    };
-
-    recognition.onresult = function(event) {
-
-        const spokenText =
-            event.results[0][0].transcript;
-
-        input.value = spokenText;
-
-        sendCommand("voice");
-
-    };
-
-    recognition.onerror = function(event) {
-
-        voiceStatus.textContent =
-            "Voice error: " + event.error;
-
-    };
-
-    recognition.onend = function() {
-
-        micButton.classList.remove("voice-active");
-
-    };
-
-    recognition.start();
-
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  alert("Voice recognition is not supported in this browser.");
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="hi-IN";
+ recognition.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  sendMessage();
+ };
+ recognition.onerror=()=>alert("Voice recognition failed. Try again.");
+ recognition.start();
 }
-
-checkConnection();
-
 </script>
-
 </body>
 </html>
