@@ -1,6 +1,7 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from pathlib import Path
 from pydantic import BaseModel
 
 from ai_engine import ask_ai, generate_nova_image
@@ -42,12 +43,18 @@ class ImageRequest(BaseModel):
 
 @app.get("/")
 def home():
-    return {
-        "assistant": "NOVA AI",
-        "status": "online",
-        "brain": "Gemini AI",
-        "image_generation": True
-    }
+    html_file = Path(__file__).resolve().parent / "index.html"
+
+    if not html_file.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="NOVA index.html file not found"
+        )
+
+    return FileResponse(
+        path=str(html_file),
+        media_type="text/html"
+    )
 
 
 @app.get("/health")
@@ -100,7 +107,10 @@ def create_image(data: ImageRequest):
         if not result.get("success"):
             raise HTTPException(
                 status_code=500,
-                detail=result.get("error", "Image generation failed")
+                detail=result.get(
+                    "error",
+                    "Image generation failed"
+                )
             )
 
         return {
