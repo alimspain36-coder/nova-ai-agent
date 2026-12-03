@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,473 +8,333 @@
 
 <style>
 :root {
-  --cyan: #00eaff;
-  --blue: #168bff;
-  --navy: #030813;
-  --panel: rgba(8, 24, 44, .78);
+  --cyan:#00eaff;
+  --blue:#168bff;
+  --navy:#030813;
+  --panel:rgba(8,24,44,.88);
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+* { box-sizing:border-box; margin:0; padding:0; }
 
 body {
-  background: var(--navy);
-  color: #e8f7ff;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  overflow: hidden;
+  background:var(--navy);
+  color:#e8f7ff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  overflow:hidden;
   background-image:
-    radial-gradient(ellipse at 50% 32%, #102b4b 0%, transparent 48%),
-    linear-gradient(145deg, #02050c, #071326 60%, #02050c);
+    radial-gradient(ellipse at 50% 30%,#102b4b 0%,transparent 48%),
+    linear-gradient(145deg,#02050c,#071326 60%,#02050c);
 }
 
-button { cursor: pointer; }
+button { cursor:pointer; font-family:inherit; }
 
 .app {
-  width: 100%;
-  height: 100dvh;
-  max-width: 950px;
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  overflow: hidden;
+  width:100%;
+  height:100dvh;
+  max-width:950px;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  overflow:hidden;
 }
 
 header {
-  height: 66px;
-  flex-shrink: 0;
-  padding: 10px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #1b4765;
-  background: rgba(3, 10, 22, .8);
-  z-index: 5;
+  height:66px;
+  flex-shrink:0;
+  padding:10px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #1b4765;
+  background:rgba(3,10,22,.9);
+  z-index:5;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+.brand { display:flex; align-items:center; gap:12px; }
 
 .brand-icon {
-  width: 39px;
-  height: 39px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #00cfff;
-  border-radius: 11px;
-  color: var(--cyan);
-  font-weight: 900;
-  font-size: 25px;
-  box-shadow: 0 0 20px #008cff55;
-  text-shadow: 0 0 12px var(--cyan);
+  width:40px;height:40px;
+  display:grid;place-items:center;
+  border:1px solid var(--cyan);
+  border-radius:11px;
+  color:var(--cyan);
+  font-weight:900;font-size:25px;
+  box-shadow:0 0 20px #008cff66;
+  text-shadow:0 0 12px var(--cyan);
 }
 
-.brand h2 {
-  font-size: 19px;
-  letter-spacing: 5px;
-}
-
-.brand small {
-  font-size: 9px;
-  color: #7199bb;
-  letter-spacing: 2px;
-}
+.brand h2 { font-size:19px;letter-spacing:5px; }
+.brand small { font-size:9px;color:#7199bb;letter-spacing:2px; }
 
 .status {
-  color: #46f4b1;
-  font-size: 10px;
-  letter-spacing: 2px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  color:#46f4b1;font-size:10px;letter-spacing:2px;
+  display:flex;align-items:center;gap:7px;
 }
 
 .status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #40f5a7;
-  box-shadow: 0 0 12px #40f5a7;
+  width:8px;height:8px;border-radius:50%;
+  background:#40f5a7;box-shadow:0 0 12px #40f5a7;
 }
 
 .hero {
-  flex-shrink: 0;
-  height: 330px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
+  flex-shrink:0;height:310px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
 }
 
 .core {
-  width: 230px;
-  height: 230px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
+  width:230px;height:230px;
+  position:relative;display:grid;place-items:center;
+  isolation:isolate;
 }
 
 .orb {
-  width: 116px;
-  height: 116px;
-  border-radius: 50%;
-  position: relative;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(circle at 30% 23%, #eaffff 0%, #66edff 8%,
-    #168cdd 28%, #07366e 58%, #020a20 85%);
-  box-shadow:
-    0 0 20px #00d9ff,
-    0 0 48px #007bff99,
-    inset -10px -12px 25px #020b28,
-    inset 8px 8px 20px #b2faff99;
-  animation: corePulse 3s ease-in-out infinite;
+  width:116px;height:116px;border-radius:50%;
+  position:relative;z-index:3;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 23%,#eaffff 0%,#66edff 8%,#168cdd 28%,#07366e 58%,#020a20 85%);
+  box-shadow:0 0 20px #00d9ff,0 0 48px #007bff99,
+    inset -10px -12px 25px #020b28,inset 8px 8px 20px #b2faff99;
+  animation:pulse 3s ease-in-out infinite;
 }
 
-.orb::before {
-  content: "";
-  position: absolute;
-  inset: -8px;
-  border: 1px solid #42e9ff99;
-  border-radius: 50%;
-  box-shadow: 0 0 20px #00bfff66;
+.orb:before {
+  content:"";position:absolute;inset:-8px;
+  border:1px solid #42e9ff99;border-radius:50%;
+  box-shadow:0 0 20px #00bfff66;
 }
 
 .n-logo {
-  font-size: 82px;
-  font-weight: 900;
-  font-family: Arial, sans-serif;
-  font-style: italic;
-  line-height: 1;
-  color: #e9ffff;
-  background: linear-gradient(135deg,#fff,#9beeff 30%,#4986bc 60%,#fff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 7px #b5faff);
-  transform: perspective(200px) rotateY(-15deg);
+  font-size:82px;font-weight:900;font-style:italic;
+  line-height:1;color:#e9ffff;
+  background:linear-gradient(135deg,#fff,#9beeff 30%,#4986bc 60%,#fff);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 7px #b5faff);
+  transform:perspective(200px) rotateY(-15deg);
 }
 
 .ring {
-  position: absolute;
-  border: 1px solid #00d9ff80;
-  border-radius: 50%;
-  z-index: 1;
-  box-shadow: 0 0 12px #008cff44;
+  position:absolute;border:1px solid #00d9ff80;
+  border-radius:50%;z-index:1;
+  box-shadow:0 0 12px #008cff44;
 }
 
 .ring-one {
-  width: 160px;
-  height: 160px;
-  border-top: 3px solid #64f5ff;
-  border-bottom: 2px solid #168bff;
-  animation: rotate 8s linear infinite;
+  width:160px;height:160px;
+  border-top:3px solid #64f5ff;
+  border-bottom:2px solid #168bff;
+  animation:rotate 8s linear infinite;
 }
 
 .ring-two {
-  width: 194px;
-  height: 194px;
-  border-left: 3px solid #00d9ff;
-  border-right: 2px solid #168bff;
-  animation: rotateReverse 12s linear infinite;
+  width:194px;height:194px;
+  border-left:3px solid #00d9ff;
+  border-right:2px solid #168bff;
+  animation:reverse 12s linear infinite;
 }
 
 .ring-three {
-  width: 224px;
-  height: 224px;
-  border-top: 2px solid #168bff;
-  border-bottom: 1px dashed #00eaff;
-  animation: rotate 18s linear infinite;
+  width:224px;height:224px;
+  border-top:2px solid #168bff;
+  border-bottom:1px dashed #00eaff;
+  animation:rotate 18s linear infinite;
 }
 
 .ring-four {
-  width: 270px;
-  height: 110px;
-  border: 1px solid #00d9ff66;
-  transform: rotate(-30deg);
-  animation: rotate 14s linear infinite;
+  width:270px;height:110px;
+  border:1px solid #00d9ff66;
+  transform:rotate(-30deg);
+  animation:rotate 14s linear infinite;
 }
 
-.ring-four::after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border: 1px dashed #00cfff66;
-  border-radius: 50%;
+@keyframes rotate { to { transform:rotate(360deg); } }
+@keyframes reverse { to { transform:rotate(-360deg); } }
+@keyframes pulse {
+  50% { transform:scale(1.06);box-shadow:0 0 45px #00eaff,0 0 90px #007bffbb; }
 }
 
-@keyframes rotate {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes rotateReverse {
-  to { transform: rotate(-360deg); }
-}
-
-@keyframes corePulse {
-  50% {
-    transform: scale(1.06);
-    box-shadow: 0 0 45px #00eaff,
-      0 0 90px #007bffbb,
-      inset -10px -12px 25px #020b28;
-  }
-}
-
-.hero.listening .orb,
-.hero.speaking .orb {
-  animation: activePulse .7s infinite alternate;
+.hero.listening .orb,.hero.speaking .orb {
+  animation:activePulse .7s infinite alternate;
 }
 
 @keyframes activePulse {
-  from { transform: scale(1); filter: brightness(1); }
-  to { transform: scale(1.17); filter: brightness(1.6); }
+  to { transform:scale(1.16);filter:brightness(1.6); }
 }
 
-.hero.listening .ring,
-.hero.speaking .ring {
-  border-color: #56f7ff;
-  box-shadow: 0 0 20px #00eaffaa;
+.hero.listening .ring,.hero.speaking .ring {
+  border-color:#56f7ff;box-shadow:0 0 20px #00eaffaa;
 }
 
 .sound-wave {
-  position: absolute;
-  z-index: 4;
-  bottom: -24px;
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  height: 30px;
-  opacity: 0;
+  position:absolute;z-index:4;bottom:-24px;
+  display:flex;gap:4px;align-items:center;height:30px;opacity:0;
 }
 
 .sound-wave span {
-  width: 3px;
-  height: 5px;
-  background: var(--cyan);
-  border-radius: 5px;
-  box-shadow: 0 0 8px var(--cyan);
+  width:3px;height:5px;background:var(--cyan);
+  border-radius:5px;box-shadow:0 0 8px var(--cyan);
 }
 
-.hero.listening .sound-wave,
-.hero.speaking .sound-wave {
-  opacity: 1;
+.hero.listening .sound-wave,.hero.speaking .sound-wave { opacity:1; }
+.hero.listening .sound-wave span,.hero.speaking .sound-wave span {
+  animation:wave .5s ease-in-out infinite alternate;
 }
-
-.hero.listening .sound-wave span,
-.hero.speaking .sound-wave span {
-  animation: wave .5s ease-in-out infinite alternate;
-}
-
-.sound-wave span:nth-child(2n) { animation-delay: .2s !important; }
-.sound-wave span:nth-child(3n) { animation-delay: .35s !important; }
-
-@keyframes wave {
-  from { height: 4px; }
-  to { height: 27px; }
-}
+.sound-wave span:nth-child(2n) { animation-delay:.2s; }
+.sound-wave span:nth-child(3n) { animation-delay:.35s; }
+@keyframes wave { to { height:27px; } }
 
 .hero-title {
-  margin-top: 18px;
-  font-size: 20px;
-  letter-spacing: 5px;
-  text-align: center;
-  text-shadow: 0 0 15px #00bfff88;
+  margin-top:15px;font-size:19px;
+  letter-spacing:5px;text-align:center;
+  text-shadow:0 0 15px #00bfff88;
 }
-
 .hero-subtitle {
-  font-size: 10px;
-  letter-spacing: 3px;
-  color: #719bb9;
-  margin-top: 8px;
-  text-align: center;
+  font-size:10px;letter-spacing:3px;
+  color:#719bb9;margin-top:8px;text-align:center;
 }
 
 .chats {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 12px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  scrollbar-width: thin;
-  scrollbar-color: #17618c transparent;
+  flex:1;min-height:0;overflow-y:auto;
+  padding:12px 16px;display:flex;
+  flex-direction:column;gap:12px;
+  scrollbar-width:thin;
+  scrollbar-color:#17618c transparent;
 }
 
 .msg {
-  max-width: 88%;
-  padding: 13px 15px;
-  border-radius: 13px;
-  line-height: 1.6;
-  font-size: 13px;
-  overflow-wrap: anywhere;
+  max-width:88%;padding:13px 15px;
+  border-radius:13px;line-height:1.6;
+  font-size:13px;overflow-wrap:anywhere;
 }
 
 .bot {
-  align-self: flex-start;
-  background: var(--panel);
-  border: 1px solid #174d70;
-  box-shadow: 0 0 15px #007bff12;
+  align-self:flex-start;background:var(--panel);
+  border:1px solid #174d70;
+  box-shadow:0 0 15px #007bff12;
 }
 
 .user {
-  align-self: flex-end;
-  background: linear-gradient(135deg,#075a9c,#273c94);
-  border: 1px solid #398cff;
-  white-space: pre-wrap;
+  align-self:flex-end;
+  background:linear-gradient(135deg,#075a9c,#273c94);
+  border:1px solid #398cff;white-space:pre-wrap;
 }
 
 .label {
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: var(--cyan);
-  margin-bottom: 6px;
+  font-size:9px;letter-spacing:2px;
+  color:var(--cyan);margin-bottom:6px;
 }
 
-.bot-content p { margin: 6px 0; }
-.bot-content h1,.bot-content h2,.bot-content h3 {
-  margin: 12px 0 6px;
-}
-.bot-content ul,.bot-content ol {
-  padding-left: 22px;
-  margin: 8px 0;
-}
+.bot-content p { margin:6px 0; }
+.bot-content h1,.bot-content h2,.bot-content h3 { margin:12px 0 6px; }
+.bot-content ul,.bot-content ol { padding-left:22px;margin:8px 0; }
 .bot-content pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: #020a17;
-  padding: 10px;
-  border-radius: 8px;
-  overflow-x: auto;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  background:#020a17;padding:10px;border-radius:8px;
 }
-.bot-content code {
-  color: #72eaff;
-  background: #07172a;
-  padding: 2px 5px;
-  border-radius: 4px;
-}
-.bot-content strong { color: #fff; }
-
-.chat-image {
-  width: 100%;
-  border-radius: 12px;
-  margin-top: 8px;
-}
+.bot-content code { color:#72eaff;background:#07172a;padding:2px 5px;border-radius:4px; }
+.bot-content strong { color:#fff; }
+.chat-image { width:100%;border-radius:12px;margin-top:8px; }
 
 .quick {
-  display: flex;
-  gap: 8px;
-  padding: 8px 14px;
-  overflow-x: auto;
-  flex-shrink: 0;
+  display:flex;gap:9px;padding:9px 13px;
+  overflow-x:auto;flex-shrink:0;
+  scrollbar-width:none;
 }
 
 .quick button {
-  background: #0b1c32;
-  border: 1px solid #245579;
-  color: #9deaff;
-  border-radius: 20px;
-  padding: 8px 13px;
-  font-size: 11px;
-  white-space: nowrap;
+  flex-shrink:0;
+  background:linear-gradient(135deg,#102d49,#07172c);
+  border:1px solid #2376a7;color:#9deaff;
+  border-radius:20px;padding:9px 15px;
+  font-size:11px;white-space:nowrap;
+  box-shadow:0 0 10px #007bff22;
+  transition:.2s;
 }
+.quick button:active { transform:scale(.94);box-shadow:0 0 18px var(--cyan); }
 
 .input-area {
-  flex-shrink: 0;
-  padding: 10px 14px 18px;
-  border-top: 1px solid #17425e;
-  background: rgba(3,10,22,.9);
+  flex-shrink:0;padding:10px 13px 18px;
+  border-top:1px solid #17425e;
+  background:rgba(3,10,22,.95);
 }
 
 .inputbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px;
-  border: 1px solid #27658c;
-  border-radius: 16px;
-  background: #0a192c;
-  box-shadow: 0 0 20px #007bff15;
+  display:flex;align-items:center;gap:8px;
+  padding:7px;border:1px solid #27658c;
+  border-radius:18px;background:#0a192c;
+  box-shadow:0 0 20px #007bff20;
+}
+
+.inputbox:focus-within {
+  border-color:var(--cyan);
+  box-shadow:0 0 18px #00dfff44;
 }
 
 input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  color: white;
-  border: 0;
-  outline: none;
-  padding: 10px 5px;
-  font-size: 14px;
+  flex:1;min-width:0;background:transparent;
+  color:white;border:0;outline:none;
+  padding:10px 5px;font-size:14px;
 }
 
 .action {
-  flex-shrink: 0;
-  width: 43px;
-  height: 43px;
-  border: 1px solid #285578;
-  border-radius: 12px;
-  color: #9cefff;
-  background: #112943;
-  font-size: 19px;
+  flex-shrink:0;width:44px;height:44px;
+  border:1px solid #34769e;border-radius:13px;
+  color:#b8f5ff;
+  background:linear-gradient(145deg,#173b5b,#08182c);
+  font-size:19px;
+  box-shadow:inset 0 0 10px #00aaff18,0 0 10px #008bff20;
+  transition:transform .18s,box-shadow .18s,background .18s;
+}
+
+.action:active {
+  transform:scale(.91);
+  box-shadow:0 0 22px #00eaffaa;
 }
 
 .action.active {
-  background: #075b89;
-  box-shadow: 0 0 18px #00dfff99;
+  background:linear-gradient(135deg,#007ca8,#164d91);
+  border-color:#00eaff;
+  box-shadow:0 0 18px #00dfff99;
 }
 
 .send {
-  background: linear-gradient(135deg,#008bff,#554aff);
-  color: white;
-  border: 0;
+  background:linear-gradient(135deg,#008bff,#554aff);
+  color:white;border:1px solid #71caff;
+  box-shadow:0 0 16px #008bff66;
 }
 
+.action:disabled { opacity:.5;cursor:not-allowed; }
+
 .footer {
-  margin-top: 9px;
-  text-align: center;
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: #607f9c;
+  margin-top:9px;text-align:center;
+  font-size:9px;letter-spacing:2px;color:#607f9c;
 }
 
 .credit {
-  position: fixed;
-  bottom: 5px;
-  right: 9px;
-  z-index: 10;
-  color: #7598b6;
-  font-size: 9px;
-  text-shadow: 0 0 8px #008bff;
-  pointer-events: none;
+  position:fixed;bottom:5px;right:9px;z-index:10;
+  color:#7598b6;font-size:9px;
+  text-shadow:0 0 8px #008bff;pointer-events:none;
 }
 
 @media(max-width:500px) {
-  .hero { height: 295px; }
-  .core { transform: scale(.88); }
-  .hero-title { font-size: 17px; }
-  .hero-subtitle { font-size: 9px; }
-  .msg { max-width: 94%; }
-  header { padding: 10px 13px; }
-  .brand h2 { font-size: 17px; }
+  .hero { height:285px; }
+  .core { transform:scale(.88); }
+  .hero-title { font-size:17px; }
+  .hero-subtitle { font-size:9px; }
+  .msg { max-width:94%; }
+  header { padding:10px 13px; }
+  .brand h2 { font-size:17px; }
+  .action { width:41px;height:41px; }
 }
 
 @media(max-height:650px) {
-  .hero { height: 245px; }
-  .core { transform: scale(.78); }
-  .hero-title { margin-top: 3px; }
+  .hero { height:235px; }
+  .core { transform:scale(.75); }
+  .hero-title { margin-top:0; }
 }
 </style>
 </head>
@@ -491,7 +350,6 @@ input {
       <small>ADVANCED AI SYSTEM</small>
     </div>
   </div>
-
   <div class="status">
     <span class="status-dot" id="statusDot"></span>
     <span id="statusText">NOVA ONLINE</span>
@@ -499,74 +357,63 @@ input {
 </header>
 
 <section class="hero" id="hero">
-
   <div class="core">
     <div class="ring ring-one"></div>
     <div class="ring ring-two"></div>
     <div class="ring ring-three"></div>
     <div class="ring ring-four"></div>
-
-    <div class="orb">
-      <div class="n-logo">N</div>
-    </div>
-
+    <div class="orb"><div class="n-logo">N</div></div>
     <div class="sound-wave">
-      <span></span><span></span><span></span>
-      <span></span><span></span><span></span>
-      <span></span><span></span><span></span>
-      <span></span><span></span><span></span>
-      <span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
     </div>
   </div>
-
   <h1 class="hero-title">NOVA AI CORE</h1>
-  <p class="hero-subtitle" id="heroSubtitle">
-    YOUR PERSONAL INTELLIGENCE SYSTEM
-  </p>
+  <p class="hero-subtitle" id="heroSubtitle">YOUR PERSONAL INTELLIGENCE SYSTEM</p>
 </section>
 
 <main class="chats" id="chats">
   <div class="msg bot">
     <div class="label">NOVA AI</div>
     <div class="bot-content">
-      Hello! Main NOVA hoon. Aapka personal AI assistant.
-      Main aapki kya help kar sakta hoon? 😊
+      Hi! Main hoon NOVA. Mujhe banaya hai Alim aur Arbaz ne.
+      Main aapka personal AI assistant hoon. Aapki madad ke liye taiyaar hoon!
     </div>
   </div>
 </main>
 
 <div class="quick">
-  <button onclick="quick('Hello NOVA')">Hello</button>
-  <button onclick="quick('What can you do?')">Capabilities</button>
-  <button onclick="quick('What is the time?')">Time</button>
+  <button type="button" onclick="quick('Hello NOVA')">HELLO</button>
+  <button type="button" onclick="quick('What can you do?')">CAPABILITIES</button>
+  <button type="button" onclick="quick('What is the time?')">TIME</button>
 </div>
 
 <section class="input-area">
   <div class="inputbox">
-    <button class="action" id="micBtn"
-      onclick="startVoice()" title="Voice input">🎙</button>
+    <button type="button" class="action" id="micBtn"
+      onclick="startVoice()" title="Voice input" aria-label="Start microphone">🎙️</button>
 
-    <input id="message"
-      placeholder="Talk to NOVA or type a message..."
-      autocomplete="off">
+    <input id="message" placeholder="Talk to NOVA or type a message..."
+      autocomplete="off" aria-label="Message NOVA">
 
-    <button class="action" id="voiceBtn"
-      onclick="toggleVoice()" title="Toggle voice replies">🔊</button>
+    <button type="button" class="action active" id="voiceBtn"
+      onclick="toggleVoice()" title="Toggle voice replies" aria-label="Toggle voice">🔊</button>
 
-    <button class="action send"
-      onclick="sendMessage()" title="Send">➤</button>
+    <button type="button" class="action send" id="sendBtn"
+      onclick="sendMessage()" title="Send message" aria-label="Send">➤</button>
   </div>
-
-  <div class="footer">
-    NOVA INTELLIGENCE SYSTEM • ALWAYS READY
-  </div>
+  <div class="footer">NOVA INTELLIGENCE SYSTEM • ALWAYS READY</div>
 </section>
 
 <div class="credit">Made by Alim Rajput &amp; Arbaz Khan</div>
-
 </div>
 
 <script>
+"use strict";
+
+// Keep your existing Render backend URL unchanged.
 const API_URL = "https://nova-ai-agent-pw51.onrender.com";
 
 const chats = document.getElementById("chats");
@@ -577,54 +424,58 @@ const statusDot = document.getElementById("statusDot");
 const subtitle = document.getElementById("heroSubtitle");
 const micBtn = document.getElementById("micBtn");
 const voiceBtn = document.getElementById("voiceBtn");
+const sendBtn = document.getElementById("sendBtn");
 
 let recognition = null;
 let isListening = false;
 let voiceEnabled = true;
 let isBusy = false;
+let finalTranscript = "";
+let recognitionSupported = !!(
+  window.SpeechRecognition || window.webkitSpeechRecognition
+);
 
 function setStatus(status) {
   hero.classList.remove("listening", "speaking");
 
   const colors = {
-    online: "#40f5a7",
-    listening: "#00eaff",
-    thinking: "#ffcf58",
-    speaking: "#4d9fff"
+    online:"#40f5a7",
+    listening:"#00eaff",
+    thinking:"#ffcf58",
+    speaking:"#4d9fff"
   };
 
   const labels = {
-    online: "NOVA ONLINE",
-    listening: "LISTENING",
-    thinking: "THINKING",
-    speaking: "SPEAKING"
+    online:"NOVA ONLINE",
+    listening:"LISTENING",
+    thinking:"THINKING",
+    speaking:"SPEAKING"
+  };
+
+  const subtitles = {
+    online:"YOUR PERSONAL INTELLIGENCE SYSTEM",
+    listening:"I AM LISTENING TO YOU...",
+    thinking:"PROCESSING YOUR REQUEST...",
+    speaking:"NOVA IS SPEAKING..."
   };
 
   statusText.textContent = labels[status] || labels.online;
   statusDot.style.background = colors[status] || colors.online;
-  statusDot.style.boxShadow = "0 0 12px " + colors[status];
+  statusDot.style.boxShadow = "0 0 12px " + (colors[status] || colors.online);
+  subtitle.textContent = subtitles[status] || subtitles.online;
 
   if (status === "listening" || status === "speaking") {
     hero.classList.add(status);
   }
-
-  const subtitles = {
-    online: "YOUR PERSONAL INTELLIGENCE SYSTEM",
-    listening: "I AM LISTENING TO YOU...",
-    thinking: "PROCESSING YOUR REQUEST...",
-    speaking: "NOVA IS SPEAKING..."
-  };
-
-  subtitle.textContent = subtitles[status] || subtitles.online;
 }
 
 function escapeHTML(text) {
   return String(text).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[char]);
 }
 
@@ -654,14 +505,11 @@ function renderMarkdown(text) {
 
     if (trimmed.startsWith("```")) {
       closeList();
-
       if (!inCode) {
         inCode = true;
         codeLines = [];
       } else {
-        html += "<pre><code>" +
-          escapeHTML(codeLines.join("\n")) +
-          "</code></pre>";
+        html += "<pre><code>" + escapeHTML(codeLines.join("\n")) + "</code></pre>";
         inCode = false;
       }
       continue;
@@ -678,7 +526,6 @@ function renderMarkdown(text) {
     }
 
     const heading = trimmed.match(/^(#{1,3})\s+(.*)$/);
-
     if (heading) {
       closeList();
       const level = heading[1].length;
@@ -701,31 +548,22 @@ function renderMarkdown(text) {
 
     if (bullet || numbered) {
       const type = bullet ? "ul" : "ol";
-
       if (listType !== type) {
         closeList();
         html += "<" + type + ">";
         listType = type;
       }
-
       const item = bullet ? bullet[1] : numbered[1];
-
-      html += "<li>" +
-        inlineMarkdown(escapeHTML(item)) +
-        "</li>";
+      html += "<li>" + inlineMarkdown(escapeHTML(item)) + "</li>";
       continue;
     }
 
     closeList();
-    html += "<p>" +
-      inlineMarkdown(escapeHTML(trimmed)) +
-      "</p>";
+    html += "<p>" + inlineMarkdown(escapeHTML(trimmed)) + "</p>";
   }
 
   if (inCode) {
-    html += "<pre><code>" +
-      escapeHTML(codeLines.join("\n")) +
-      "</code></pre>";
+    html += "<pre><code>" + escapeHTML(codeLines.join("\n")) + "</code></pre>";
   }
 
   closeList();
@@ -752,13 +590,12 @@ function addMessage(text, type) {
   box.append(label, content);
   chats.appendChild(box);
   chats.scrollTop = chats.scrollHeight;
-
   return content;
 }
 
 function speak(text) {
   if (!voiceEnabled || !("speechSynthesis" in window)) {
-    setStatus("online");
+    if (!isBusy && !isListening) setStatus("online");
     return;
   }
 
@@ -768,20 +605,21 @@ function speak(text) {
     .replace(/```[\s\S]*?```/g, "Code block omitted.")
     .replace(/[#*`>]/g, "")
     .replace(/https?:\/\/\S+/g, "")
-    .slice(0, 4000);
+    .slice(0, 3500);
 
   const utterance = new SpeechSynthesisUtterance(cleanText);
-
   utterance.lang = "hi-IN";
   utterance.rate = 1;
   utterance.pitch = 1;
   utterance.volume = 1;
 
   utterance.onstart = () => setStatus("speaking");
-
-  utterance.onend = () => setStatus("online");
-
-  utterance.onerror = () => setStatus("online");
+  utterance.onend = () => {
+    if (!isBusy && !isListening) setStatus("online");
+  };
+  utterance.onerror = () => {
+    if (!isBusy && !isListening) setStatus("online");
+  };
 
   setStatus("speaking");
   window.speechSynthesis.speak(utterance);
@@ -789,13 +627,12 @@ function speak(text) {
 
 function toggleVoice() {
   voiceEnabled = !voiceEnabled;
-
   voiceBtn.classList.toggle("active", voiceEnabled);
   voiceBtn.textContent = voiceEnabled ? "🔊" : "🔇";
 
   if (!voiceEnabled && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
-    setStatus("online");
+    if (!isBusy && !isListening) setStatus("online");
   }
 }
 
@@ -805,75 +642,71 @@ function isImageRequest(text) {
 
 async function sendMessage() {
   const command = input.value.trim();
-
   if (!command || isBusy) return;
+
+  // Stop microphone before sending the captured words.
+  if (recognition && isListening) {
+    try { recognition.stop(); } catch (e) {}
+  }
 
   input.value = "";
   addMessage(command, "user");
 
   isBusy = true;
+  sendBtn.disabled = true;
   setStatus("thinking");
 
   const reply = addMessage("NOVA is thinking...", "bot");
   const wantsImage = isImageRequest(command);
-
   let answer = "";
 
   try {
     const response = await fetch(API_URL + "/command", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        command: command,
-        source: "text"
-      })
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({command:command,source:"text"})
     });
 
-    if (!response.ok) throw new Error("Server error");
+    if (!response.ok) {
+      throw new Error("Server returned HTTP " + response.status);
+    }
 
     const data = await response.json();
-
-    answer = data.response || "No response received.";
+    answer = data.response || data.message || "No response received.";
     reply.innerHTML = renderMarkdown(answer);
 
   } catch (error) {
-    answer = "Connection failed. Please check your internet or try again.";
+    console.error("NOVA command error:", error);
+    answer = "NOVA server se connection nahi ho paya. Internet check karke dobara try karein.";
     reply.textContent = answer;
   }
 
   chats.scrollTop = chats.scrollHeight;
 
   if (wantsImage) {
-    const imageReply = addMessage(
-      "NOVA is creating your image...", "bot"
-    );
+    const imageReply = addMessage("NOVA is creating your image...", "bot");
 
     try {
       const response = await fetch(API_URL + "/generate-image", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: command })
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({prompt:command})
       });
 
       if (!response.ok) throw new Error("Image generation failed");
 
       const data = await response.json();
-
       if (!data.success || !data.image_base64) {
-        throw new Error("Image not received");
+        throw new Error("Image data not received");
       }
 
       let base64 = data.image_base64;
       let mime = data.mime_type || "image/png";
-
-      if (base64.startsWith("/9j/")) {
-        mime = "image/jpeg";
-      }
+      if (base64.startsWith("/9j/")) mime = "image/jpeg";
 
       const img = document.createElement("img");
       img.alt = "NOVA generated image";
       img.className = "chat-image";
-
       img.src = base64.startsWith("data:")
         ? base64
         : "data:" + mime + ";base64," + base64;
@@ -882,43 +715,49 @@ async function sendMessage() {
       imageReply.appendChild(img);
 
     } catch (error) {
+      console.error("NOVA image error:", error);
       imageReply.textContent = "Image generation failed. Please try again.";
     }
   }
 
   isBusy = false;
+  sendBtn.disabled = false;
   chats.scrollTop = chats.scrollHeight;
 
-  if (answer) {
-    speak(answer);
-  } else {
-    setStatus("online");
-  }
+  if (answer) speak(answer);
+  else setStatus("online");
 }
 
 function quick(text) {
+  if (isBusy) return;
   input.value = text;
   sendMessage();
 }
 
-input.addEventListener("keydown", function(e) {
-  if (e.key === "Enter") sendMessage();
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    sendMessage();
+  }
 });
 
 function startVoice() {
-  if (isBusy || isListening) {
-    if (recognition) recognition.stop();
+  if (isBusy) return;
+
+  if (isListening && recognition) {
+    try { recognition.stop(); } catch (error) {}
     return;
   }
 
   const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    alert("Voice recognition is not supported in this browser. Try Chrome.");
+    alert("Voice recognition supported nahi hai. Android Chrome mein NOVA open karein.");
     return;
   }
+
+  finalTranscript = "";
 
   recognition = new SpeechRecognition();
   recognition.lang = "hi-IN";
@@ -929,38 +768,88 @@ function startVoice() {
   recognition.onstart = function() {
     isListening = true;
     micBtn.classList.add("active");
+    micBtn.textContent = "⏹️";
     setStatus("listening");
   };
 
-  recognition.onresult = function(e) {
-    let transcript = "";
+  recognition.onresult = function(event) {
+    let interimTranscript = "";
 
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      transcript += e.results[i][0].transcript;
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+
+      if (event.results[i].isFinal) {
+        finalTranscript += transcript + " ";
+      } else {
+        interimTranscript += transcript;
+      }
     }
 
-    input.value = transcript;
-
-    const last = e.results[e.results.length - 1];
-
-    if (last && last.isFinal) {
-      recognition.stop();
-    }
+    input.value = (finalTranscript + interimTranscript).trim();
   };
 
-  recognition.onerror = function(e) {
+  recognition.onerror = function(event) {
+    console.error("Microphone error:", event.error);
+
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      alert("Microphone permission allow karein.");
+    }
+
     isListening = false;
     micBtn.classList.remove("active");
+    micBtn.textContent = "🎙️";
     setStatus("online");
-
-    if (e.error !== "no-speech" && e.error !== "aborted") {
-      console.log("Speech recognition error:", e.error);
-    }
   };
 
   recognition.onend = function() {
     isListening = false;
     micBtn.classList.remove("active");
+    micBtn.textContent = "🎙️";
 
-    if (input.value.trim() && !isBusy) {
-      sendMes
+    const spokenText = (finalTranscript || input.value).trim();
+
+    if (spokenText && !isBusy) {
+      input.value = spokenText;
+      sendMessage();
+    } else {
+      setStatus("online");
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    console.error("Microphone error:", error);
+    isListening = false;
+    micBtn.classList.remove("active");
+    micBtn.textContent = "🎙️";
+    setStatus("online");
+    alert("Microphone start nahi hua. Dobara try karein.");
+  }
+}
+
+// NOVA welcome voice
+let welcomeSpoken = false;
+
+function welcomeNOVA() {
+  if (welcomeSpoken || !voiceEnabled) return;
+
+  welcomeSpoken = true;
+
+  speak("Hi! Main hoon NOVA. Mujhe banaya hai Alim aur Arbaz ne. Main aapka personal AI assistant hoon. Aapki madad ke liye taiyaar hoon. Let's begin!");
+}
+
+document.addEventListener("click", function(event) {
+  if (event.target.closest("button")) {
+    welcomeNOVA();
+  }
+}, {once:true});
+
+voiceBtn.classList.add("active");
+setStatus("online");
+
+</script>
+</body>
+</html>
+
+    
