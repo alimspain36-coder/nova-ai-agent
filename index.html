@@ -190,7 +190,7 @@ async function sendCommand() {
         );
 
         const result = await response.json();
-        addMessage("NOVA", result.command || result.error || "Received");
+       addMessage("NOVA", result.response || result.error || "No response");
     } catch (error) {
         addMessage("NOVA", "Backend connection unavailable.");
     }
