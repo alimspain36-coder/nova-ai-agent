@@ -1,5 +1,9 @@
 import os
+import json
 import base64
+import urllib.request
+import urllib.error
+
 from google import genai
 
 
@@ -13,10 +17,15 @@ class NovaAI:
             "gemini-3.5-flash-lite"
         )
 
-        self.image_model = os.getenv(
-            "NOVA_IMAGE_MODEL",
-            "gemini-2.5-flash-image"
+        self.cloudflare_account_id = os.getenv(
+            "CLOUDFLARE_ACCOUNT_ID"
         )
+
+        self.cloudflare_token = os.getenv(
+            "CLOUDFLARE_API_TOKEN"
+        )
+
+        self.image_model = "@cf/black-forest-labs/flux-1-schnell"
 
         self.client = None
 
@@ -79,10 +88,10 @@ Rules:
 
     def generate_image(self, prompt):
 
-        if not self.client:
+        if not self.cloudflare_account_id or not self.cloudflare_token:
             return {
                 "success": False,
-                "error": "NOVA AI is not connected."
+                "error": "Cloudflare credentials are missing."
             }
 
         if not prompt or not prompt.strip():
@@ -91,51 +100,74 @@ Rules:
                 "error": "Please enter an image prompt."
             }
 
+        url = (
+            "https://api.cloudflare.com/client/v4/accounts/"
+            + self.cloudflare_account_id
+            + "/ai/run/"
+            + self.image_model
+        )
+
+        payload = json.dumps({
+            "prompt": prompt.strip()
+        }).encode("utf-8")
+
+        request = urllib.request.Request(
+            url,
+            data=payload,
+            headers={
+                "Authorization": "Bearer " + self.cloudflare_token,
+                "Content-Type": "application/json"
+            },
+            method="POST"
+        )
+
         try:
-            response = self.client.models.generate_content(
-                model=self.image_model,
-                contents=(
-                    "Generate a high-quality image based on this prompt: "
-                    + prompt.strip()
-                ),
-                config={
-                    "response_modalities": ["TEXT", "IMAGE"]
-                }
-            )
+            with urllib.request.urlopen(
+                request,
+                timeout=120
+            ) as response:
+                response_data = response.read()
 
-            image_data = None
-            mime_type = "image/png"
-            description = ""
+            result = json.loads(response_data.decode("utf-8"))
 
-            for part in response.parts:
-                if part.text:
-                    description += part.text
-
-                if part.inline_data:
-                    image_data = base64.b64encode(
-                        part.inline_data.data
-                    ).decode("utf-8")
-
-                    mime_type = (
-                        part.inline_data.mime_type or "image/png"
-                    )
-
-            if not image_data:
+            if not result.get("success"):
+                print("Cloudflare Image Error:", result)
                 return {
                     "success": False,
-                    "error": "The image model did not return an image.",
-                    "message": description
+                    "error": "Cloudflare could not generate the image."
+                }
+
+            image_data = result.get("result", {}).get("image")
+
+            if not image_data:
+                print("Cloudflare returned no image data:", result)
+                return {
+                    "success": False,
+                    "error": "No image was returned."
                 }
 
             return {
                 "success": True,
-                "message": description or "Image generated successfully.",
+                "message": "NOVA image generated successfully!",
                 "image_base64": image_data,
-                "mime_type": mime_type
+                "mime_type": "image/png"
+            }
+
+        except urllib.error.HTTPError as error:
+            error_details = error.read().decode(
+                "utf-8",
+                errors="replace"
+            )
+            print("Cloudflare HTTP Error:", error.code, error_details)
+
+            return {
+                "success": False,
+                "error": "Cloudflare image request failed. Check server logs."
             }
 
         except Exception as error:
-            print("NOVA Image Error:", str(error))
+            print("Cloudflare Image Error:", str(error))
+
             return {
                 "success": False,
                 "error": "Image generation failed. Please try again."
