@@ -21,10 +21,8 @@ class NovaBrain:
         if any(word in text for word in greetings):
             return "Hello! Main NOVA hoon. Batao, main aapki kya help kar sakta hoon?"
 
-        # How are you?
-        if any(word in text for word in [
-            "kaise ho", "kaisa hai", "kaisi ho",
-            "how are you", "कैसे हो", "कैसा है"
+       "how are you", "how are u", "how r u",
+"kaise ho", "kaisa hai", "कैसे हो", "कैसा है"
         ]):
             return "Main bilkul theek hoon! Aap kaise ho?"
 
