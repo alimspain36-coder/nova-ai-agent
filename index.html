@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA AI Assistant</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080b14;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 25px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 {
+    color: #8b9cff;
+    letter-spacing: 3px;
+}
+
+.status {
+    color: #43e6a1;
+}
+
+.orb {
+    width: 145px;
+    height: 145px;
+    margin: 65px auto 25px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #8296ff, #4434aa, #11152b);
+    box-shadow: 0 0 55px #5555ff;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aab2cc;
+}
+
+.chat {
+    height: 270px;
+    overflow-y: auto;
+    margin-top: 35px;
+    padding: 15px;
+    background: #111827;
+    border-radius: 15px;
+}
+
+.message {
+    padding: 12px;
+    margin: 10px 0;
+    background: #202b42;
+    border-radius: 10px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #394566;
+    border-radius: 10px;
+    background: #111827;
+    color: white;
+}
+
+button {
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #596dff;
+    color: white;
+    cursor: pointer;
+}
+
+.mic {
+    display: block;
+    margin: 15px auto;
+    border-radius: 50%;
+    width: 58px;
+    height: 58px;
+    font-size: 22px;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>NOVA AI</h1>
+    <span class="status">● READY</span>
+</header>
+
+<div class="orb"></div>
+
+<p class="subtitle">
+    Your Multilingual AI Assistant
+</p>
+
+<div class="chat" id="chat">
+    <div class="message">
+        NOVA: Hello! How can I help you?
+    </div>
+</div>
+
+<div class="controls">
+    <input
+        id="command"
+        placeholder="Type your command..."
+    >
+    <button onclick="sendCommand()">SEND</button>
+</div>
+
+<button class="mic" onclick="startVoice()">
+    🎤
+</button>
+
+<p class="subtitle" id="status">
+    Type or speak to NOVA
+</p>
+
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+
+function addMessage(sender, message) {
+    const div = document.createElement("div");
+    div.className = "message";
+
+    const title = document.createElement("b");
+    title.textContent = sender + ": ";
+
+    const content = document.createElement("span");
+    content.textContent = message;
+
+    div.append(title, content);
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendCommand() {
+    const input = document.getElementById("command");
+    const command = input.value.trim();
+
+    if (!command) return;
+
+    addMessage("YOU", command);
+    input.value = "";
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/command",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    command: command
+                })
+            }
+        );
+
+        const result = await response.json();
+        addMessage("NOVA", result.command || result.error || "Received");
+    } catch (error) {
+        addMessage("NOVA", "Backend connection unavailable.");
+    }
+}
+
+function startVoice() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        addMessage("NOVA", "Voice recognition is not supported in this browser.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "hi-IN";
+    recognition.interimResults = false;
+
+    recognition.onresult = (event) => {
+        document.getElementById("command").value =
+            event.results[0][0].transcript;
+
+        sendCommand();
+    };
+
+    recognition.onerror = () => {
+        document.getElementById("status").textContent =
+            "Voice recognition failed.";
+    };
+
+    recognition.start();
+}
+</script>
+
+</body>
+</html>
