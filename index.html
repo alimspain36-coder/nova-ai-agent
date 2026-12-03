@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,78 +8,210 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+
 body{
-  background:#080b14;color:#fff;
+  background:#080b14;
+  color:#fff;
   font-family:Arial,sans-serif;
-  min-height:100vh;display:flex;justify-content:center;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
 }
+
 .app{
-  width:100%;max-width:650px;height:100vh;
-  display:flex;flex-direction:column;
+  width:100%;
+  max-width:650px;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
   background:radial-gradient(ellipse at top,#17213b,#080b14 65%);
 }
+
 header{
-  padding:18px;display:flex;align-items:center;
-  justify-content:space-between;border-bottom:1px solid #263047;
+  padding:18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #263047;
 }
+
 .brand{display:flex;align-items:center;gap:12px}
+
 .logo{
-  width:44px;height:44px;border-radius:15px;
-  display:grid;place-items:center;font-size:22px;
+  width:44px;
+  height:44px;
+  border-radius:15px;
+  display:grid;
+  place-items:center;
+  font-size:22px;
   background:linear-gradient(135deg,#00d5ff,#6655ff);
   box-shadow:0 0 25px #087bff66;
 }
+
 .brand h2{letter-spacing:3px;font-size:21px}
 .brand small{color:#8998b8;font-size:11px}
 .status{color:#42e9a1;font-size:12px}
+
 .hero{text-align:center;padding:27px 15px 15px}
+
 .orb{
-  width:110px;height:110px;margin:auto auto 15px;
+  width:110px;
+  height:110px;
+  margin:auto auto 15px;
   border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#a8f5ff,#347bff 45%,#111d52 75%);
   box-shadow:0 0 35px #147dff88,0 0 80px #553dff33;
   animation:pulse 3s infinite;
 }
+
 @keyframes pulse{
   50%{transform:scale(1.06);box-shadow:0 0 55px #147dffbb}
 }
+
 .hero h1{font-size:26px;letter-spacing:2px}
 .hero p{color:#8c9ab8;font-size:13px;margin-top:8px}
+
 .chats{
-  flex:1;overflow-y:auto;padding:15px;
-  display:flex;flex-direction:column;gap:13px;
+  flex:1;
+  overflow-y:auto;
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:13px;
 }
+
 .msg{
-  max-width:85%;padding:13px 15px;
-  border-radius:17px;line-height:1.5;font-size:14px;
+  max-width:90%;
+  padding:13px 15px;
+  border-radius:17px;
+  line-height:1.65;
+  font-size:14px;
   overflow-wrap:anywhere;
 }
-.bot{align-self:flex-start;background:#18243a;border:1px solid #263b60}
-.user{align-self:flex-end;background:linear-gradient(135deg,#1269bb,#5146bd)}
-.label{font-size:10px;color:#9db4dc;margin-bottom:5px}
-.quick{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
+
+.bot{
+  align-self:flex-start;
+  background:#18243a;
+  border:1px solid #263b60;
+}
+
+.user{
+  align-self:flex-end;
+  background:linear-gradient(135deg,#1269bb,#5146bd);
+  white-space:pre-wrap;
+}
+
+.label{
+  font-size:10px;
+  color:#9db4dc;
+  margin-bottom:7px;
+  letter-spacing:1px;
+}
+
+.bot-content p{margin:7px 0}
+.bot-content h1,.bot-content h2,.bot-content h3{
+  margin:13px 0 7px;
+  line-height:1.35;
+}
+.bot-content h1{font-size:21px}
+.bot-content h2{font-size:18px}
+.bot-content h3{font-size:16px}
+.bot-content ul,.bot-content ol{
+  padding-left:22px;
+  margin:8px 0;
+}
+.bot-content li{margin:5px 0}
+.bot-content strong{color:#fff}
+.bot-content em{color:#c9dcff}
+.bot-content code{
+  background:#0b1425;
+  color:#72dcff;
+  padding:3px 6px;
+  border-radius:5px;
+}
+.bot-content pre{
+  background:#0b1425;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  overflow-x:auto;
+  white-space:pre-wrap;
+}
+.bot-content pre code{
+  padding:0;
+  background:transparent;
+}
+.bot-content blockquote{
+  border-left:3px solid #398dff;
+  padding-left:12px;
+  margin:9px 0;
+  color:#c3d4ee;
+}
+
+.chat-image{
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin-top:8px;
+  border-radius:12px;
+}
+
+.quick{
+  display:flex;
+  gap:8px;
+  padding:10px 14px;
+  overflow-x:auto;
+}
+
 .quick button{
-  white-space:nowrap;background:#131d30;color:#b9d9ff;
-  border:1px solid #293b5c;border-radius:20px;
-  padding:9px 13px;font-size:12px;
+  white-space:nowrap;
+  background:#131d30;
+  color:#b9d9ff;
+  border:1px solid #293b5c;
+  border-radius:20px;
+  padding:9px 13px;
+  font-size:12px;
 }
-.input-area{padding:12px 14px 18px;border-top:1px solid #263047}
+
+.input-area{
+  padding:12px 14px 18px;
+  border-top:1px solid #263047;
+}
+
 .inputbox{
-  display:flex;gap:8px;background:#131d30;
-  border:1px solid #30466b;border-radius:17px;padding:8px;
+  display:flex;
+  gap:8px;
+  background:#131d30;
+  border:1px solid #30466b;
+  border-radius:17px;
+  padding:8px;
 }
+
 input{
-  flex:1;min-width:0;background:transparent;border:0;
-  outline:none;color:white;font-size:15px;padding:8px;
+  flex:1;
+  min-width:0;
+  background:transparent;
+  border:0;
+  outline:none;
+  color:white;
+  font-size:15px;
+  padding:8px;
 }
+
 .action{
-  border:0;border-radius:12px;width:43px;height:43px;
-  background:#263957;color:white;font-size:18px;
+  border:0;
+  border-radius:12px;
+  width:43px;
+  height:43px;
+  background:#263957;
+  color:white;
+  font-size:18px;
 }
+
 .send{background:linear-gradient(135deg,#087eff,#7357ff)}
 .footer{text-align:center;color:#65738e;font-size:10px;margin-top:10px}
 button{cursor:pointer}
-.chat-image{display:block;width:100%;max-width:100%;margin-top:8px;border-radius:12px}
+
 @media(max-width:400px){
   .hero{padding-top:18px}
   .orb{width:85px;height:85px}
@@ -109,7 +242,9 @@ button{cursor:pointer}
 <main class="chats" id="chats">
   <div class="msg bot">
     <div class="label">NOVA AI</div>
-    Hello! Main NOVA hoon. Aaj main aapki kya help kar sakta hoon?
+    <div class="bot-content">
+      Hello! Main NOVA hoon. Aaj main aapki kya help kar sakta hoon? 😊
+    </div>
   </div>
 </main>
 
@@ -135,6 +270,109 @@ const API_URL="https://nova-ai-agent-pw51.onrender.com";
 const chats=document.getElementById("chats");
 const input=document.getElementById("message");
 
+function escapeHTML(text){
+  return String(text).replace(/[&<>"']/g,function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[char];
+  });
+}
+
+function inlineMarkdown(text){
+  return text
+    .replace(/`([^`]+)`/g,"<code>$1</code>")
+    .replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g,"<em>$1</em>");
+}
+
+function renderMarkdown(text){
+  const lines=String(text).split("\n");
+  let html="";
+  let listType=null;
+  let inCode=false;
+  let codeLines=[];
+
+  function closeList(){
+    if(listType){
+      html+="</"+listType+">";
+      listType=null;
+    }
+  }
+
+  for(const line of lines){
+    const trimmed=line.trim();
+
+    if(trimmed.startsWith("```")){
+      closeList();
+
+      if(!inCode){
+        inCode=true;
+        codeLines=[];
+      }else{
+        html+="<pre><code>"+escapeHTML(codeLines.join("\n"))+"</code></pre>";
+        inCode=false;
+      }
+      continue;
+    }
+
+    if(inCode){
+      codeLines.push(line);
+      continue;
+    }
+
+    if(!trimmed){
+      closeList();
+      continue;
+    }
+
+    let heading=trimmed.match(/^(#{1,3})\s+(.*)$/);
+
+    if(heading){
+      closeList();
+      const level=heading[1].length;
+      html+="<h"+level+">"+inlineMarkdown(escapeHTML(heading[2]))+"</h"+level+">";
+      continue;
+    }
+
+    if(trimmed.startsWith("> ")){
+      closeList();
+      html+="<blockquote>"+inlineMarkdown(escapeHTML(trimmed.slice(2)))+"</blockquote>";
+      continue;
+    }
+
+    let bullet=trimmed.match(/^[-*]\s+(.*)$/);
+    let numbered=trimmed.match(/^\d+[.)]\s+(.*)$/);
+
+    if(bullet || numbered){
+      const type=bullet?"ul":"ol";
+
+      if(listType!==type){
+        closeList();
+        html+="<"+type+">";
+        listType=type;
+      }
+
+      const item=bullet?bullet[1]:numbered[1];
+      html+="<li>"+inlineMarkdown(escapeHTML(item))+"</li>";
+      continue;
+    }
+
+    closeList();
+    html+="<p>"+inlineMarkdown(escapeHTML(trimmed))+"</p>";
+  }
+
+  if(inCode){
+    html+="<pre><code>"+escapeHTML(codeLines.join("\n"))+"</code></pre>";
+  }
+
+  closeList();
+  return html;
+}
+
 function addMessage(text,type){
   const box=document.createElement("div");
   box.className="msg "+type;
@@ -144,11 +382,18 @@ function addMessage(text,type){
   label.textContent=type==="bot"?"NOVA AI":"YOU";
 
   const content=document.createElement("div");
-  content.textContent=text;
+  content.className="bot-content";
+
+  if(type==="bot"){
+    content.innerHTML=renderMarkdown(text);
+  }else{
+    content.textContent=text;
+  }
 
   box.append(label,content);
   chats.appendChild(box);
   chats.scrollTop=chats.scrollHeight;
+
   return content;
 }
 
@@ -166,23 +411,26 @@ async function sendMessage(){
   const reply=addMessage("NOVA is thinking...","bot");
   const wantsImage=isImageRequest(command);
 
-  (async()=>{
-    try{
-      const response=await fetch(API_URL+"/command",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({command:command,source:"text"})
-      });
+  try{
+    const response=await fetch(API_URL+"/command",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        command:command,
+        source:"text"
+      })
+    });
 
-      if(!response.ok)throw new Error("Server error");
+    if(!response.ok)throw new Error("Server error");
 
-      const data=await response.json();
-      reply.textContent=data.response || "No response received.";
-    }catch(error){
-      reply.textContent="Text connection failed. Please try again.";
-    }
-    chats.scrollTop=chats.scrollHeight;
-  })();
+    const data=await response.json();
+    reply.innerHTML=renderMarkdown(data.response || "No response received.");
+
+  }catch(error){
+    reply.textContent="Connection failed. Please check your internet or try again.";
+  }
+
+  chats.scrollTop=chats.scrollHeight;
 
   if(wantsImage){
     const imageReply=addMessage("NOVA is creating your image...","bot");
@@ -205,18 +453,21 @@ async function sendMessage(){
       let base64=data.image_base64;
       let mime=data.mime_type || "image/png";
 
-      if(base64.startsWith("/9j/"))mime="image/jpeg";
-
-      imageReply.textContent="";
+      if(base64.startsWith("/9j/")){
+        mime="image/jpeg";
+      }
 
       const img=document.createElement("img");
       img.alt="NOVA generated image";
       img.className="chat-image";
+
       img.src=base64.startsWith("data:")
         ?base64
         :"data:"+mime+";base64,"+base64;
 
+      imageReply.textContent="";
       imageReply.appendChild(img);
+
     }catch(error){
       imageReply.textContent="Image generation failed. Please try again.";
     }
@@ -230,7 +481,7 @@ function quick(text){
   sendMessage();
 }
 
-input.addEventListener("keydown",e=>{
+input.addEventListener("keydown",function(e){
   if(e.key==="Enter")sendMessage();
 });
 
@@ -245,12 +496,15 @@ function startVoice(){
   const recognition=new SpeechRecognition();
   recognition.lang="hi-IN";
 
-  recognition.onresult=e=>{
+  recognition.onresult=function(e){
     input.value=e.results[0][0].transcript;
     sendMessage();
   };
 
-  recognition.onerror=()=>alert("Voice recognition failed. Try again.");
+  recognition.onerror=function(){
+    alert("Voice recognition failed. Try again.");
+  };
+
   recognition.start();
 }
 </script>
