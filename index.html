@@ -1082,22 +1082,18 @@ function speak(text) {
 function isImageRequest(text) {
     const command = String(text || "").toLowerCase();
 
-    const keywords = [
-        "generate image",
-        "create image",
-        "make image",
-        "generate a picture",
-        "create a picture",
-        "draw",
-        "image banao",
-        "photo banao",
-        "tasveer banao",
-        "picture banao",
-        "image generate",
-        "photo generate"
+    const actions = [
+        "generate", "create", "make", "draw",
+        "banao", "banado", "bana do"
     ];
 
-    return keywords.some(keyword => command.includes(keyword));
+    const images = [
+        "image", "picture", "photo",
+        "cartoon", "tasveer", "photograph"
+    ];
+
+    return actions.some(a => command.includes(a)) &&
+           images.some(i => command.includes(i));
 }
 
 // ===================================
@@ -1194,7 +1190,11 @@ async function sendMessage() {
   let answer = "";
 
   try {
-
+if (isImageRequest(command)) {
+    await generateImage(command);
+    return;
+}
+  
     const response = await fetch(
       API_URL + "/command",
       {
