@@ -1204,14 +1204,13 @@ async function sendMessage() {
 
   } catch (error) {
 
-    console.error("NOVA error:", error);
+    console.error("NOVA ERROR:", error);
 
-    answer =
-      "Mujhe connection mein problem aa rahi hai. Thodi der baad try karna.";
+    answer = "Connection Error: " + error.message;
 
     addMessage(answer, "bot");
 
-  } finally {
+} finally {
 
     isBusy = false;
     sendBtn.disabled = false;
