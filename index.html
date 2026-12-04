@@ -1104,87 +1104,70 @@ function isImageRequest(text) {
 // IMAGE GENERATION
 // ===================================
 
+async function sendMessage() {
 
-async function generateImage(prompt) {
-    let progressMessage = null;
+    const command = input.value.trim();
+
+    if (!command || isBusy) return;
+
+    input.value = "";
+
+    addMessage(command, "user");
+
+    isBusy = true;
+    sendBtn.disabled = true;
+
+    setStatus("thinking");
 
     try {
-        progressMessage = addMessage(
-            "🎨 NOVA is generating your image...",
-            "bot"
-        );
 
-        const response = await fetch(`${API_URL}/generate-image`, {
+        // IMAGE REQUEST: Only call image API
+        if (isImageRequest(command)) {
+            await generateImage(command);
+            return;
+        }
+
+        // NORMAL CHAT: Only call Gemini API
+        const response = await fetch(API_URL + "/command", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                prompt: prompt
+                command: command,
+                source: "text"
             })
         });
 
         const data = await response.json();
 
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.detail || data.error || "Image generation failed."
-            );
+        if (!response.ok) {
+            throw new Error(data.detail || "Server error");
         }
 
-        if (!data.image_base64) {
-            throw new Error("Generated image data is missing.");
-        }
+        const answer =
+            data.response ||
+            data.answer ||
+            data.message ||
+            "NOVA could not understand the response.";
 
-        const mimeType = data.mime_type || "image/png";
-
-        const imageUrl = data.image_base64.startsWith("data:")
-            ? data.image_base64
-            : `data:${mimeType};base64,${data.image_base64}`;
-
-        const imageContainer = document.createElement("div");
-        imageContainer.className = "msg bot";
-
-        const image = document.createElement("img");
-        image.className = "chat-image";
-        image.src = imageUrl;
-        image.alt = prompt;
-
-        const download = document.createElement("a");
-        download.href = imageUrl;
-        download.download = "nova-ai-image." +
-            (mimeType.includes("jpeg") ? "jpg" :
-             mimeType.includes("webp") ? "webp" : "png");
-
-        download.textContent = "⬇ Download Image";
-        download.style.display = "inline-block";
-        download.style.marginTop = "15px";
-        download.style.padding = "12px 20px";
-        download.style.background = "#087bff";
-        download.style.color = "white";
-        download.style.borderRadius = "10px";
-        download.style.textDecoration = "none";
-
-        imageContainer.appendChild(image);
-        imageContainer.appendChild(download);
-
-        if (progressMessage) {
-            progressMessage.remove();
-        }
-
-        chats.appendChild(imageContainer);
-        chats.scrollTop = chats.scrollHeight;
+        addMessage(answer, "bot");
+        speak(answer);
 
     } catch (error) {
-        console.error("NOVA IMAGE ERROR:", error);
 
-        if (progressMessage) {
-            progressMessage.textContent =
-                "Image Error: " + error.message;
-        } else {
-            addMessage("Image Error: " + error.message, "bot");
-        }
+        console.error("NOVA ERROR:", error);
+
+        addMessage("NOVA Error: " + error.message, "bot");
+
+    } finally {
+
+        isBusy = false;
+        sendBtn.disabled = false;
+
+        chats.scrollTop = chats.scrollHeight;
+
+        setStatus("online");
     }
 }
 
