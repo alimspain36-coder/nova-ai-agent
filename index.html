@@ -1,409 +1,4 @@
-```html
-  const utterance = new SpeechSynthesisUtterance(cleanText);
-
-  const voice = getBestVoice(language);
-
-  utterance.lang =
-    language === "hi" ? "hi-IN" :
-    language === "ur" ? "ur-PK" :
-    "en-IN";
-
-  if (voice) {
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-  }
-
-  utterance.rate = language === "hi" ? 0.9 : 0.95;
-  utterance.pitch = 1;
-  utterance.volume = 1;
-
-  utterance.onstart = () => {
-    setStatus("speaking");
-  };
-
-  utterance.onend = () => {
-    if (!isBusy && !isListening) setStatus("online");
-  };
-
-  utterance.onerror = () => {
-    if (!isBusy && !isListening) setStatus("online");
-  };
-
-  window.speechSynthesis.speak(utterance);
-}
-
-// ===================================
-// IMAGE REQUEST DETECTOR
-// ===================================
-
-function isImageRequest(text) {
-    const command = String(text || "").toLowerCase();
-
-    const keywords = [
-        "generate image",
-        "create image",
-        "make image",
-        "generate a picture",
-        "create a picture",
-        "draw",
-        "image banao",
-        "photo banao",
-        "tasveer banao",
-        "picture banao",
-        "image generate",
-        "photo generate"
-    ];
-
-    return keywords.some(keyword => command.includes(keyword));
-}
-
-// ===================================
-// IMAGE GENERATION
-// ===================================
-
-async function generateImage(prompt) {
-    let imageMessage = null;
-
-    try {
-        imageMessage = addMessage(
-            "🎨 NOVA is generating your image...",
-            "bot"
-        );
-
-        const response = await fetch(`${API_URL}/generate-image`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            body: JSON.stringify({ prompt: prompt })
-        });
-
-        let data;
-        try {
-            data = await response.json();
-        } catch {
-            throw new Error("Server returned an invalid response.");
-        }
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.detail || data.error || "Image generation failed"
-            );
-        }
-
-        if (!data.image_base64) {
-            throw new Error("Generated image data is missing.");
-        }
-
-        const imageUrl =
-            `data:${data.mime_type || "image/png"};base64,${data.image_base64}`;
-
-        // Use the existing chat message. The correct chat container is #chats.
-        imageMessage.textContent = "🎨 NOVA generated your image:";
-
-        const image = document.createElement("img");
-        image.className = "chat-image";
-        image.src = imageUrl;
-        image.alt = prompt;
-        image.loading = "lazy";
-
-        image.onerror = () => {
-            imageMessage.textContent =
-                "NOVA received image data, but the image could not be displayed.";
-        };
-
-        imageMessage.appendChild(image);
-        chats.scrollTop = chats.scrollHeight;
-
-    } catch (error) {
-        console.error("NOVA IMAGE ERROR:", error);
-
-        if (imageMessage) {
-            imageMessage.textContent = "Image Error: " + error.message;
-        } else {
-            addMessage("Image Error: " + error.message, "bot");
-        }
-    }
-}
-
-// ===================================
-// SEND MESSAGE
-// ===================================
-
-async function sendMessage() {
-
-  const command = input.value.trim();
-
-  if (!command || isBusy) return;
-
-  input.value = "";
-
-  addMessage(command, "user");
-
-  isBusy = true;
-  sendBtn.disabled = true;
-
-  setStatus("thinking");
-
-  let answer = "";
-
-  try {
-
-    const response = await fetch(
-      API_URL + "/command",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          command: command,
-          source: "text"
-        })
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Server error: " + response.status);
-    }
-
-    const data = await response.json();
-
-    answer =
-      data.response ||
-      data.answer ||
-      data.message ||
-      "I received your message, but could not understand the response.";
-
-    addMessage(answer, "bot");
-
-    if (
-    [
-        "generate image",
-        "create image",
-        "make image",
-        "draw",
-        "image banao",
-        "photo banao",
-        "tasveer banao",
-        "picture banao",
-        "image generate",
-        "photo generate"
-    ].some(keyword => command.toLowerCase().includes(keyword))
-) {
-    await generateImage(command);
-    }
-
-  } catch (error) {
-
-    console.error("NOVA ERROR:", error);
-
-    answer = "Connection Error: " + error.message;
-
-    addMessage(answer, "bot");
-
-} finally {
-
-    isBusy = false;
-    sendBtn.disabled = false;
-
-    chats.scrollTop = chats.scrollHeight;
-
-  }
-
-  if (answer) {
-    speak(answer);
-  } else {
-    setStatus("online");
-  }
-}
-
-// ===================================
-// QUICK COMMANDS
-// ===================================
-
-function quick(text) {
-
-  input.value = text;
-
-  sendMessage();
-}
-
-// ===================================
-// MICROPHONE INPUT
-// ===================================
-
-function startVoice() {
-
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-
-    addMessage(
-      "Your browser does not support voice recognition. Please try Chrome.",
-      "bot"
-    );
-
-    return;
-  }
-
-  if (isBusy) return;
-
-  if (isListening) {
-    recognition.stop();
-    return;
-  }
-
-  recognition = new SpeechRecognition();
-
-  recognition.lang = "hi-IN";
-  recognition.continuous = false;
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-
-  finalTranscript = "";
-
-  recognition.onstart = function() {
-
-    isListening = true;
-
-    micBtn.textContent = "⏹";
-    micBtn.classList.add("listening");
-
-    setStatus("listening");
-
-  };
-
-  recognition.onresult = function(event) {
-
-    let interimTranscript = "";
-
-    for (
-      let i = event.resultIndex;
-      i < event.results.length;
-      i++
-    ) {
-
-      const transcript = event.results[i][0].transcript;
-
-      if (event.results[i].isFinal) {
-        finalTranscript += transcript;
-      } else {
-        interimTranscript += transcript;
-      }
-
-    }
-
-    input.value = finalTranscript + interimTranscript;
-
-  };
-
-  recognition.onerror = function(event) {
-
-    console.error("Voice recognition error:", event.error);
-
-    isListening = false;
-
-    micBtn.textContent = "🎙️";
-    micBtn.classList.remove("listening");
-
-    setStatus("online");
-
-  };
-
-  recognition.onend = function() {
-
-    isListening = false;
-
-    micBtn.textContent = "🎙️";
-    micBtn.classList.remove("listening");
-
-    const spokenText = finalTranscript.trim();
-
-    if (spokenText && !isBusy) {
-
-      input.value = spokenText;
-      sendMessage();
-
-    } else if (!isBusy) {
-
-      setStatus("online");
-
-    }
-
-  };
-
-  try {
-
-    recognition.start();
-
-  } catch (error) {
-
-    console.error(error);
-
-    isListening = false;
-
-    micBtn.textContent = "🎙️";
-    micBtn.classList.remove("listening");
-
-    setStatus("online");
-
-  }
-}
-
-// ===================================
-// BUTTON EVENTS
-// ===================================
-
-sendBtn.addEventListener("click", sendMessage);
-
-micBtn.addEventListener("click", startVoice);
-
-voiceBtn.addEventListener("click", toggleVoice);
-
-input.addEventListener("keydown", function(event) {
-
-  if (event.key === "Enter") {
-
-    event.preventDefault();
-
-    sendMessage();
-
-  }
-
-});
-
-// ===================================
-// LOAD DEVICE VOICES
-// ===================================
-
-if ("speechSynthesis" in window) {
-
-  window.speechSynthesis.getVoices();
-
-  window.speechSynthesis.onvoiceschanged = function() {
-
-    window.speechSynthesis.getVoices();
-
-  };
-
-}
-
-// ===================================
-// START NOVA
-// ===================================
-
-setStatus("online");
-
-</script>
-
-</body>
-</html>
-
-        <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1441,7 +1036,7 @@ function speak(text) {
     .trim()
     .slice(0, 3500);
 
-    if (!cleanText) return;
+  if (!cleanText) return;
 
   window.speechSynthesis.cancel();
 
@@ -1510,68 +1105,47 @@ function isImageRequest(text) {
 // ===================================
 
 async function generateImage(prompt) {
-    let imageMessage = null;
-
     try {
-        imageMessage = addMessage(
-            "🎨 NOVA is generating your image...",
-            "bot"
-        );
+        addMessage("🎨 NOVA is generating your image...", "bot");
 
         const response = await fetch(`${API_URL}/generate-image`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
+                "Content-Type": "application/json"
             },
-            body: JSON.stringify({ prompt: prompt })
+            body: JSON.stringify({
+                prompt: prompt
+            })
         });
 
-        let data;
-        try {
-            data = await response.json();
-        } catch {
-            throw new Error("Server returned an invalid response.");
-        }
+        const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(
-                data.detail || data.error || "Image generation failed"
-            );
+            throw new Error(data.detail || data.error || "Image generation failed");
         }
 
         if (!data.image_base64) {
-            throw new Error("Generated image data is missing.");
+            throw new Error("Generated image data is missing");
         }
 
-        const imageUrl =
-            `data:${data.mime_type || "image/png"};base64,${data.image_base64}`;
+        const imageUrl = `data:${data.mime_type || "image/png"};base64,${data.image_base64}`;
 
-        // Use the existing chat message. The correct chat container is #chats.
-        imageMessage.textContent = "🎨 NOVA generated your image:";
+        const imageContainer = document.createElement("div");
+        imageContainer.className = "message bot";
 
         const image = document.createElement("img");
-        image.className = "chat-image";
         image.src = imageUrl;
         image.alt = prompt;
-        image.loading = "lazy";
+        image.style.maxWidth = "100%";
+        image.style.borderRadius = "12px";
+        image.style.marginTop = "10px";
 
-        image.onerror = () => {
-            imageMessage.textContent =
-                "NOVA received image data, but the image could not be displayed.";
-        };
-
-        imageMessage.appendChild(image);
-        chats.scrollTop = chats.scrollHeight;
+        imageContainer.appendChild(image);
+        document.getElementById("chatMessages").appendChild(imageContainer);
 
     } catch (error) {
-        console.error("NOVA IMAGE ERROR:", error);
-
-        if (imageMessage) {
-            imageMessage.textContent = "Image Error: " + error.message;
-        } else {
-            addMessage("Image Error: " + error.message, "bot");
-        }
+        console.error("IMAGE ERROR:", error);
+        addMessage("Image Error: " + error.message, "bot");
     }
 }
 
