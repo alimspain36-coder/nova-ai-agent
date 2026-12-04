@@ -1,3 +1,4 @@
+
 import os
 import json
 import base64
@@ -11,6 +12,7 @@ from language_knowledge.language_engine import get_language_instructions
 class NovaAI:
 
     def __init__(self):
+
         self.api_key = os.getenv("GEMINI_API_KEY")
 
         self.model = os.getenv(
@@ -127,6 +129,7 @@ friendly and helpful.
             return "Kya poochna chahte ho? 😊"
 
         try:
+
             creator_question = (
                 "who are your creators",
                 "who is your creator",
@@ -159,6 +162,7 @@ friendly and helpful.
 
             if history:
                 for item in history[-10:]:
+
                     role = item.get("role", "")
                     content = item.get("content", "")
 
@@ -183,7 +187,9 @@ friendly and helpful.
             )
 
         except Exception as error:
+
             print("NOVA Gemini Error:", str(error))
+
             return (
                 "Mujhe abhi connection mein problem aa rahi hai. "
                 "Thodi der baad try karna. 😊"
@@ -219,69 +225,105 @@ friendly and helpful.
             data=payload,
             headers={
                 "Authorization": "Bearer " + self.cloudflare_token,
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Accept": "image/png"
             },
             method="POST"
         )
 
         try:
+
             with urllib.request.urlopen(
                 request,
                 timeout=120
             ) as response:
+
                 response_data = response.read()
 
-            result = json.loads(
-                response_data.decode("utf-8")
-            )
+                content_type = response.headers.get(
+                    "Content-Type",
+                    "image/png"
+                ).split(";")[0].strip().lower()
 
-            if not result.get("success"):
-                print("Cloudflare Image Error:", result)
-
+            if not response_data:
                 return {
                     "success": False,
-                    "error": "Cloudflare could not generate the image."
+                    "error": "Cloudflare returned an empty response."
                 }
 
-            image_data = result.get("result", {}).get("image")
+            if (
+                "application/json" in content_type
+                or response_data.lstrip().startswith(b"{")
+            ):
 
-            if not image_data:
-                print("Cloudflare returned no image data:", result)
+                result = json.loads(
+                    response_data.decode("utf-8")
+                )
 
-                return {
-                    "success": False,
-                    "error": "No image was returned."
-                }
+                if not result.get("success"):
+                    print("Cloudflare Image Error:", result)
 
-            try:
+                    return {
+                        "success": False,
+                        "error": str(
+                            result.get(
+                                "errors",
+                                "Cloudflare image generation failed."
+                            )
+                        )
+                    }
+
+                image_data = result.get(
+                    "result", {}
+                ).get("image")
+
+                if not image_data:
+                    return {
+                        "success": False,
+                        "error": "Cloudflare returned no image data."
+                    }
+
                 image_bytes = base64.b64decode(image_data)
 
-                if image_bytes.startswith(b"\xff\xd8\xff"):
-                    mime_type = "image/jpeg"
+            else:
+                image_bytes = response_data
 
-                elif image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
-                    mime_type = "image/png"
+            if image_bytes.startswith(b"\xff\xd8\xff"):
+                mime_type = "image/jpeg"
 
-                elif (
-                    image_bytes.startswith(b"RIFF")
-                    and image_bytes[8:12] == b"WEBP"
-                ):
-                    mime_type = "image/webp"
-
-                else:
-                    mime_type = "image/png"
-
-            except Exception:
+            elif image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
                 mime_type = "image/png"
+
+            elif (
+                image_bytes.startswith(b"RIFF")
+                and image_bytes[8:12] == b"WEBP"
+            ):
+                mime_type = "image/webp"
+
+            else:
+                print(
+                    "Unexpected image response:",
+                    image_bytes[:200]
+                )
+
+                return {
+                    "success": False,
+                    "error": "Cloudflare returned an unsupported image format."
+                }
+
+            image_base64 = base64.b64encode(
+                image_bytes
+            ).decode("utf-8")
 
             return {
                 "success": True,
                 "message": "NOVA image generated successfully!",
-                "image_base64": image_data,
+                "image_base64": image_base64,
                 "mime_type": mime_type
             }
 
         except urllib.error.HTTPError as error:
+
             error_details = error.read().decode(
                 "utf-8",
                 errors="replace"
@@ -295,15 +337,19 @@ friendly and helpful.
 
             return {
                 "success": False,
-                "error": "Cloudflare image request failed. Check server logs."
+                "error": "Cloudflare HTTP error "
+                         + str(error.code)
+                         + ". Check Render logs."
             }
 
         except Exception as error:
-            print("Cloudflare Image Error:", str(error))
+
+            print("NOVA Image Error:", str(error))
 
             return {
                 "success": False,
-                "error": "Image generation failed. Please try again."
+                "error": "Image generation failed: "
+                         + str(error)
             }
 
 
@@ -316,4 +362,3 @@ def ask_ai(command, history=None):
 
 def generate_nova_image(prompt):
     return nova_ai.generate_image(prompt)
-    
