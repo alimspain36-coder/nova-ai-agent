@@ -7,93 +7,144 @@
 <title>NOVA AI - Image Generator</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080b16;color:white;font-family:Arial,sans-serif;min-height:100vh;padding:25px}
+body{background:#080b16;color:white;font-family:Arial,sans-serif;min-height:100vh;padding:20px}
 .container{max-width:850px;margin:35px auto;background:#11182b;padding:30px;border-radius:20px;border:1px solid #273653}
 h1{text-align:center;color:#8b9cff;font-size:34px;margin-bottom:10px}
 .subtitle{text-align:center;color:#aab4ca;margin-bottom:30px}
 label{display:block;margin:18px 0 10px;font-weight:bold}
-textarea,input{width:100%;padding:15px;background:#080e1d;color:white;border:1px solid #344361;border-radius:10px;font-size:15px;outline:none}
-textarea{height:130px;resize:vertical}
+textarea{width:100%;height:130px;padding:15px;background:#080e1d;color:white;border:1px solid #344361;border-radius:10px;font-size:16px;outline:none;resize:vertical}
 button{width:100%;padding:15px;margin-top:18px;border:0;border-radius:10px;background:linear-gradient(90deg,#536dfe,#a34dff);color:white;font-size:17px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-#status{text-align:center;margin-top:18px;color:#aab4ca}
+#status{text-align:center;margin-top:20px;color:#aab4ca;overflow-wrap:anywhere}
 .preview{margin-top:25px;text-align:center}
 .preview img{max-width:100%;max-height:550px;border-radius:14px;border:1px solid #344361}
-#download{display:none;text-decoration:none;background:#168b62;color:white;padding:13px 25px;border-radius:10px;margin-top:15px;display:inline-block}
+#download{display:none;text-decoration:none;background:#168b62;color:white;padding:14px 25px;border-radius:10px;margin-top:18px}
 .footer{text-align:center;color:#69758e;margin-top:30px;font-size:13px}
 </style>
 </head>
 <body>
+
 <div class="container">
+
 <h1>✨ NOVA AI</h1>
 <p class="subtitle">AI Image Generator</p>
 
 <label>Enter Your Image Prompt</label>
-<textarea id="prompt" placeholder="Describe the image you want to generate..."></textarea>
 
-<label>Image API Endpoint</label>
-<input id="endpoint" type="text" placeholder="Enter your image generation API endpoint">
+<textarea id="prompt" placeholder="Describe the image you want to generate..."></textarea>
 
 <button id="generate" onclick="generateImage()">Generate Image</button>
 
-<p id="status"></p>
+<p id="status">Ready to generate your image.</p>
 
-<div class="preview" id="preview"></div>
+<div class="preview">
+<img id="generatedImage" style="display:none" alt="NOVA Generated Image">
+</div>
 
 <div style="text-align:center">
 <a id="download" download="nova-ai-image.png">Download Image</a>
 </div>
 
 <p class="footer">Powered by NOVA AI</p>
+
 </div>
 
 <script>
+
+const API_URL = "https://nova-ai-agent-pw51.onrender.com/generate-image";
+
 async function generateImage(){
-const prompt=document.getElementById("prompt").value.trim();
-const endpoint=document.getElementById("endpoint").value.trim();
-const button=document.getElementById("generate");
-const status=document.getElementById("status");
-const preview=document.getElementById("preview");
-const download=document.getElementById("download");
 
-if(!prompt){status.textContent="Please enter an image prompt.";return;}
-if(!endpoint){status.textContent="Please enter your API endpoint.";return;}
+const prompt = document.getElementById("prompt").value.trim();
+const button = document.getElementById("generate");
+const status = document.getElementById("status");
+const preview = document.getElementById("generatedImage");
+const download = document.getElementById("download");
 
-button.disabled=true;
-status.textContent="Generating your image...";
-preview.innerHTML="";
-download.style.display="none";
+if(!prompt){
+status.textContent = "Please enter an image prompt.";
+return;
+}
+
+button.disabled = true;
+button.textContent = "Generating...";
+status.textContent = "NOVA AI is generating your image...";
+preview.style.display = "none";
+preview.removeAttribute("src");
+download.style.display = "none";
 
 try{
-const response=await fetch(endpoint,{
+
+const response = await fetch(API_URL,{
 method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({prompt:prompt})
+headers:{
+"Content-Type":"application/json",
+"Accept":"application/json"
+},
+body:JSON.stringify({
+prompt:prompt
+})
 });
 
-if(!response.ok) throw new Error("API Error: "+response.status);
+const data = await response.json();
 
-const data=await response.json();
-const image=data.image || data.image_url || data.url || data.data?.[0]?.url;
+if(!response.ok){
+throw new Error(data.detail || "Image API Error: "+response.status);
+}
 
-if(!image) throw new Error("Image not found in API response. Check your API response format.");
+if(!data.success){
+throw new Error(data.error || "Image generation failed.");
+}
 
-const imageUrl=image.startsWith("data:") ? image : image;
+if(!data.image_base64){
+throw new Error("API did not return image_base64. Check ai_engine.py");
+}
 
-const img=document.createElement("img");
-img.src=imageUrl;
-img.alt="Generated NOVA AI Image";
-preview.appendChild(img);
+const mimeType = data.mime_type || "image/png";
 
-download.href=imageUrl;
-download.style.display="inline-block";
-status.textContent="Image generated successfully!";
+let imageUrl;
+
+if(data.image_base64.startsWith("data:")){
+imageUrl = data.image_base64;
+}else{
+imageUrl = "data:"+mimeType+";base64,"+data.image_base64;
+}
+
+preview.onload = function(){
+status.textContent = "Image generated successfully! ✨";
+};
+
+preview.onerror = function(){
+status.textContent = "Image received, but image format could not be displayed.";
+};
+
+preview.src = imageUrl;
+preview.style.display = "block";
+
+download.href = imageUrl;
+
+const extension = mimeType.includes("jpeg") ? "jpg" :
+mimeType.includes("webp") ? "webp" : "png";
+
+download.download = "nova-ai-image."+extension;
+download.style.display = "inline-block";
+
 }catch(error){
-status.textContent="Error: "+error.message;
+
+console.error("NOVA IMAGE ERROR:",error);
+
+status.textContent = "Image Error: "+error.message;
+
 }finally{
-button.disabled=false;
+
+button.disabled = false;
+button.textContent = "Generate Image";
+
 }
+
 }
+
 </script>
+
 </body>
 </html>
