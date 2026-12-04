@@ -1075,6 +1075,32 @@ function speak(text) {
 
   window.speechSynthesis.speak(utterance);
 }
+
+// ===================================
+// IMAGE REQUEST DETECTOR
+// ===================================
+
+function isImageRequest(text) {
+    const command = String(text || "").toLowerCase();
+
+    const keywords = [
+        "generate image",
+        "create image",
+        "make image",
+        "generate a picture",
+        "create a picture",
+        "draw",
+        "image banao",
+        "photo banao",
+        "tasveer banao",
+        "picture banao",
+        "image generate",
+        "photo generate"
+    ];
+
+    return keywords.some(keyword => command.includes(keyword));
+}
+
 // ===================================
 // IMAGE GENERATION
 // ===================================
@@ -1175,15 +1201,21 @@ async function sendMessage() {
 
     addMessage(answer, "bot");
 
-    if (isImageRequest(command)) {
-
-      const imageReply = addMessage(
-        "NOVA is creating your image...",
-        "bot"
-      );
-
-      await generateImage(command, imageReply);
-
+    if (
+    [
+        "generate image",
+        "create image",
+        "make image",
+        "draw",
+        "image banao",
+        "photo banao",
+        "tasveer banao",
+        "picture banao",
+        "image generate",
+        "photo generate"
+    ].some(keyword => command.toLowerCase().includes(keyword))
+) {
+    await generateImage(command);
     }
 
   } catch (error) {
