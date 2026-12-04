@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA AI - Image Generator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080b16;color:white;font-family:Arial,sans-serif;min-height:100vh;padding:25px}
+.container{max-width:850px;margin:35px auto;background:#11182b;padding:30px;border-radius:20px;border:1px solid #273653}
+h1{text-align:center;color:#8b9cff;font-size:34px;margin-bottom:10px}
+.subtitle{text-align:center;color:#aab4ca;margin-bottom:30px}
+label{display:block;margin:18px 0 10px;font-weight:bold}
+textarea,input{width:100%;padding:15px;background:#080e1d;color:white;border:1px solid #344361;border-radius:10px;font-size:15px;outline:none}
+textarea{height:130px;resize:vertical}
+button{width:100%;padding:15px;margin-top:18px;border:0;border-radius:10px;background:linear-gradient(90deg,#536dfe,#a34dff);color:white;font-size:17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+#status{text-align:center;margin-top:18px;color:#aab4ca}
+.preview{margin-top:25px;text-align:center}
+.preview img{max-width:100%;max-height:550px;border-radius:14px;border:1px solid #344361}
+#download{display:none;text-decoration:none;background:#168b62;color:white;padding:13px 25px;border-radius:10px;margin-top:15px;display:inline-block}
+.footer{text-align:center;color:#69758e;margin-top:30px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>✨ NOVA AI</h1>
+<p class="subtitle">AI Image Generator</p>
+
+<label>Enter Your Image Prompt</label>
+<textarea id="prompt" placeholder="Describe the image you want to generate..."></textarea>
+
+<label>Image API Endpoint</label>
+<input id="endpoint" type="text" placeholder="Enter your image generation API endpoint">
+
+<button id="generate" onclick="generateImage()">Generate Image</button>
+
+<p id="status"></p>
+
+<div class="preview" id="preview"></div>
+
+<div style="text-align:center">
+<a id="download" download="nova-ai-image.png">Download Image</a>
+</div>
+
+<p class="footer">Powered by NOVA AI</p>
+</div>
+
+<script>
+async function generateImage(){
+const prompt=document.getElementById("prompt").value.trim();
+const endpoint=document.getElementById("endpoint").value.trim();
+const button=document.getElementById("generate");
+const status=document.getElementById("status");
+const preview=document.getElementById("preview");
+const download=document.getElementById("download");
+
+if(!prompt){status.textContent="Please enter an image prompt.";return;}
+if(!endpoint){status.textContent="Please enter your API endpoint.";return;}
+
+button.disabled=true;
+status.textContent="Generating your image...";
+preview.innerHTML="";
+download.style.display="none";
+
+try{
+const response=await fetch(endpoint,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({prompt:prompt})
+});
+
+if(!response.ok) throw new Error("API Error: "+response.status);
+
+const data=await response.json();
+const image=data.image || data.image_url || data.url || data.data?.[0]?.url;
+
+if(!image) throw new Error("Image not found in API response. Check your API response format.");
+
+const imageUrl=image.startsWith("data:") ? image : image;
+
+const img=document.createElement("img");
+img.src=imageUrl;
+img.alt="Generated NOVA AI Image";
+preview.appendChild(img);
+
+download.href=imageUrl;
+download.style.display="inline-block";
+status.textContent="Image generated successfully!";
+}catch(error){
+status.textContent="Error: "+error.message;
+}finally{
+button.disabled=false;
+}
+}
+</script>
+</body>
+</html>
