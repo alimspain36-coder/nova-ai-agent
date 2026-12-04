@@ -1168,6 +1168,82 @@ async function sendMessage() {
 }
 
 
+async function generateImage(prompt) {
+    let imageMessage = null;
+
+    try {
+        imageMessage = addMessage(
+            "🎨 NOVA is generating your image...",
+            "bot"
+        );
+
+        const response = await fetch(`${API_URL}/generate-image`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ prompt: prompt })
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("Server returned an invalid response.");
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.detail || data.error || "Image generation failed"
+            );
+        }
+
+        if (!data.image_base64) {
+            throw new Error("Generated image data is missing.");
+        }
+
+        const imageUrl =
+            `data:${data.mime_type || "image/png"};base64,${data.image_base64}`;
+
+        imageMessage.textContent = "🎨 NOVA generated your image:";
+
+        const image = document.createElement("img");
+        image.className = "chat-image";
+        image.src = imageUrl;
+        image.alt = prompt;
+        image.loading = "lazy";
+
+        image.onerror = () => {
+            imageMessage.textContent =
+                "NOVA received image data, but the image could not be displayed.";
+        };
+
+        imageMessage.appendChild(image);
+
+        const download = document.createElement("a");
+        download.href = imageUrl;
+        download.download = "nova-ai-image.png";
+        download.textContent = "⬇ Download Image";
+        download.style.display = "inline-block";
+        download.style.marginTop = "12px";
+
+        imageMessage.appendChild(download);
+
+        chats.scrollTop = chats.scrollHeight;
+
+    } catch (error) {
+        console.error("NOVA IMAGE ERROR:", error);
+
+        if (imageMessage) {
+            imageMessage.textContent = "Image Error: " + error.message;
+        } else {
+            addMessage("Image Error: " + error.message, "bot");
+        }
+    }
+}
+
 // ===================================
 // SEND MESSAGE
 // ===================================
