@@ -1,4 +1,3 @@
-
 import os
 import json
 import base64
@@ -109,7 +108,6 @@ Make every conversation natural, intelligent,
 friendly and helpful.
 """
 
-        # Connect the separate language knowledge system
         self.language_instructions = get_language_instructions()
 
         self.instructions += (
